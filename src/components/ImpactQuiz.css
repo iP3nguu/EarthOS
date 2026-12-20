@@ -1,0 +1,565 @@
+/* Earth OS Mini-Quiz: card in vetro scuro sobrio, accenti ghiaccio e ruggine. */
+.quiz {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(30px, 4vw, 46px);
+}
+
+.quiz__launcher {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.78em 1.55em;
+  border: 0;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%),
+    rgba(6, 14, 28, 0.62);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  color: #eef6ff;
+  font-size: clamp(13px, 1vw, 14px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(147, 197, 253, 0.1),
+    0 12px 34px rgba(0, 0, 0, 0.34);
+  transition:
+    border-color 0.35s var(--ease-out),
+    background-color 0.35s var(--ease-out),
+    transform 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out);
+}
+
+.quiz__launcher::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    110px circle at var(--mx, 50%) var(--my, 20%),
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(186, 230, 253, 0.28) 45%,
+    rgba(255, 255, 255, 0.18) 85%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0.8;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.quiz__launcher:hover::before,
+.quiz__launcher:focus-visible::before {
+  opacity: 1;
+}
+
+.quiz__launcher:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 16px 40px rgba(0, 0, 0, 0.42),
+    0 0 28px rgba(56, 189, 248, 0.18);
+}
+
+.quiz__launcher-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #7dd3fc;
+  box-shadow: 0 0 10px rgba(125, 211, 252, 0.8);
+}
+
+/* ---------- scrim: scuro e morbido, la Terra non interferisce ---------- */
+.quiz__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 8000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(1, 2, 6, 0.76);
+  backdrop-filter: blur(12px) brightness(0.7);
+  -webkit-backdrop-filter: blur(12px) brightness(0.7);
+  animation: quiz-fade 0.24s ease both;
+}
+
+/* ---------- card unica in vetro scuro ---------- */
+.quiz__modal {
+  position: relative;
+  width: min(620px, 100%);
+  max-height: calc(100svh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(22px, 3.4vw, 36px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  background: rgba(6, 10, 20, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 32px 80px rgba(0, 0, 0, 0.5);
+  color: #eef4fb;
+  text-align: left;
+  animation: quiz-rise 0.34s var(--ease-out) both;
+}
+
+.quiz__modal:focus {
+  outline: none;
+}
+
+.quiz__modal button:focus-visible {
+  outline: 1.5px solid rgba(186, 230, 253, 0.7);
+  outline-offset: 2px;
+}
+
+.quiz__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.quiz__title {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(226, 236, 248, 0.6);
+}
+
+.quiz__meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.quiz__timer {
+  color: rgba(226, 236, 248, 0.45);
+  transition: color 0.3s ease;
+}
+
+.quiz__timer.is-low {
+  color: #d9ab85;
+}
+
+.quiz__count {
+  color: #eef4fb;
+}
+
+.quiz__close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px -8px -6px 0;
+  border-radius: 999px;
+  color: rgba(226, 236, 248, 0.6);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.quiz__close svg {
+  width: 15px;
+  height: 15px;
+}
+
+.quiz__hairline {
+  position: relative;
+  height: 2px;
+  margin-top: 16px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.quiz__hairline span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #cfe8f8;
+  transform-origin: left center;
+  transition: transform 0.45s var(--ease-out);
+}
+
+/* Solo la punta ha un filo di luce fredda. */
+.quiz__hairline i {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.quiz__hairline i::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 2px;
+  border-radius: 2px;
+  background: #ffffff;
+  box-shadow: 0 0 7px 1px rgba(160, 214, 255, 0.55);
+}
+
+/* ---------- domanda e opzioni ---------- */
+.quiz__body {
+  padding-top: clamp(22px, 3vw, 30px);
+  /* Otturatore: la domanda nuova si apre da appena piu' piccola. */
+  animation: quiz-shutter 0.34s var(--ease-out) both;
+}
+
+@keyframes quiz-shutter {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.quiz__question {
+  min-height: 2.5em;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.3vw, 1.7rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.quiz__kw {
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  color: #b8ddf2;
+}
+
+.quiz__options {
+  display: grid;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.quiz__option {
+  display: grid;
+  grid-template-columns: 22px 1fr 18px;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
+  color: #eef4fb;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  transition:
+    border-color 0.22s var(--ease-out),
+    background-color 0.22s var(--ease-out),
+    opacity 0.22s var(--ease-out),
+    transform 0.16s var(--ease-out);
+}
+
+.quiz__option:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.quiz__option-key {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(226, 236, 248, 0.45);
+}
+
+.quiz__option-mark svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.quiz__option.is-correct {
+  border-color: rgba(184, 221, 242, 0.62);
+  background: rgba(158, 210, 240, 0.12);
+  color: #ffffff;
+}
+
+.quiz__option.is-correct .quiz__option-key,
+.quiz__option.is-correct .quiz__option-mark {
+  color: #cfe8f8;
+}
+
+.quiz__option.is-wrong {
+  border-color: rgba(190, 132, 92, 0.6);
+  background: rgba(160, 98, 58, 0.14);
+}
+
+.quiz__option.is-wrong .quiz__option-key,
+.quiz__option.is-wrong .quiz__option-mark {
+  color: #d9ab85;
+}
+
+.quiz__option.is-muted {
+  opacity: 0.42;
+}
+
+/* ---------- spiegazione con fonte ---------- */
+.quiz__feedback {
+  min-height: 92px;
+  padding-top: 16px;
+}
+
+.quiz__explain {
+  animation: quiz-rise 0.28s var(--ease-out) both;
+}
+
+.quiz__verdict {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #cfe8f8;
+}
+
+.quiz__explain.is-wrong .quiz__verdict {
+  color: #d9ab85;
+}
+
+.quiz__note {
+  margin-top: 7px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(232, 240, 250, 0.9);
+}
+
+.quiz__source {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: rgba(214, 228, 244, 0.55);
+}
+
+.quiz__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.quiz__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  color: #eef4fb;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition:
+    background-color 0.22s var(--ease-out),
+    border-color 0.22s var(--ease-out),
+    opacity 0.22s var(--ease-out),
+    transform 0.16s var(--ease-out);
+}
+
+.quiz__btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.quiz__btn {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 500;
+}
+
+.quiz__btn--primary {
+  border-color: transparent;
+  background: #e8eff7;
+  color: #060b14;
+}
+
+.quiz__btn--primary:disabled {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: rgba(226, 236, 248, 0.36);
+  cursor: default;
+}
+
+/* ---------- risultato ---------- */
+.quiz__result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: clamp(26px, 3.4vw, 34px);
+  text-align: center;
+  animation: quiz-rise 0.34s var(--ease-out) both;
+}
+
+.quiz__timeup {
+  margin-bottom: 18px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d9ab85;
+}
+
+.quiz__ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 190px;
+  height: 190px;
+}
+
+.quiz__ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.quiz__ring circle {
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.quiz__ring-track {
+  stroke: rgba(255, 255, 255, 0.1);
+}
+
+.quiz__ring-value {
+  stroke: #cfe8f8;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+}
+
+.quiz__score {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.quiz__score strong {
+  font-size: 68px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.quiz__score span {
+  margin-left: 6px;
+  font-size: 20px;
+  color: rgba(226, 236, 248, 0.5);
+}
+
+.quiz__score-label {
+  margin-top: 18px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(226, 236, 248, 0.55);
+}
+
+.quiz__result-title {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.4vw, 1.65rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.quiz__action {
+  max-width: 44ch;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(226, 236, 248, 0.72);
+  text-wrap: balance;
+}
+
+.quiz__result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiz__close:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .quiz__option:hover:not(:disabled) {
+    border-color: rgba(184, 221, 242, 0.34);
+    background: rgba(255, 255, 255, 0.055);
+  }
+
+  .quiz__btn:hover:not(:disabled) {
+    border-color: rgba(184, 221, 242, 0.42);
+  }
+
+  .quiz__btn--primary:hover:not(:disabled) {
+    background: #ffffff;
+  }
+}
+
+@keyframes quiz-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes quiz-rise {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@media (max-width: 520px) {
+  .quiz__backdrop {
+    padding: 10px;
+  }
+
+  .quiz__title {
+    letter-spacing: 0.12em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz__backdrop,
+  .quiz__modal,
+  .quiz__body,
+  .quiz__result,
+  .quiz__explain,
+  .quiz__hairline span,
+  .quiz__launcher,
+  .quiz__option,
+  .quiz__btn {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .quiz__launcher:hover,
+  .quiz__option:active:not(:disabled),
+  .quiz__btn:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Il corsivo serif non deve toccare le parole in grassetto accanto. */
+.quiz__question .quiz__kw {
+  padding-inline: 0.14em;
+}
+
+/* Davanti alla punteggiatura niente spazio in coda: "plastica?" resta unito. */
+.quiz__question .quiz__kw--end {
+  padding-inline-end: 0.03em;
+}

@@ -1,0 +1,86 @@
+/* Cielo profondo: il canvas WebGL disegna la Via Lattea fotografica (ESO) e le stelle 3D;
+   qui restano il fondo nero-spazio, il layer canvas e la vignettatura. */
+.space {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #010206;
+  animation: space-in 0.9s ease both;
+}
+
+@keyframes space-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Canvas Three.js full-viewport reale: sempre ancorato al viewport, mai tagliato da bande. */
+.earth-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+}
+
+.earth-bg__canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.earth-bg__canvas.is-ready {
+  opacity: 1;
+}
+
+/* Solo un chiarore blu-notte dietro la curva della Terra. Rimossa la velatura ciano
+   lineare (1.5% in alto, 3% in basso) che sollevava il nero siderale a rgb(2,4,9) /
+   rgb(2,7,12): gli angoli restano #010206. Non intercetta i click. */
+.space__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  /* Ellisse che si chiude prima dei bordi: gli angoli bassi non si alzano. */
+  background: radial-gradient(72% 46% at 50% 108%, rgba(9, 30, 58, 0.14) 0%, rgba(9, 30, 58, 0) 58%);
+}
+
+/* Grana pellicola finissima (2%): tessera statica, rompe il banding dei neri. */
+.space__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.02;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Vignettatura radiale morbida e fissa sopra il cielo: neri profondi da sala,
+   zero banding, non intercetta mai i click. */
+.space__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    125% 105% at 50% 46%,
+    rgba(1, 2, 6, 0) 48%,
+    rgba(1, 2, 6, 0.16) 78%,
+    rgba(1, 2, 6, 0.38) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .earth-bg__canvas {
+    transition: none;
+  }
+
+  .space {
+    animation: none;
+  }
+}

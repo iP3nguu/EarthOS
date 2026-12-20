@@ -1,0 +1,1547 @@
+/* =========================================================
+   No Reset for Earth — capitoli spaziali
+   Vetro leggerissimo, azzurro atmosfera, blu ghiaccio/argento.
+   ========================================================= */
+
+.chapters {
+  position: relative;
+  overflow-x: clip;
+  color: var(--ink);
+}
+
+.chapter {
+  --accent: var(--sky);
+  --accent-soft: rgba(56, 189, 248, 0.12);
+  --accent-line: rgba(56, 189, 248, 0.34);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  /* Respiro reale sotto la navbar: almeno 112px di padding-top + 96px di scroll-margin. */
+  padding: clamp(112px, 13vh, 160px) var(--gutter) clamp(80px, 10vh, 116px);
+  scroll-margin-top: 96px;
+  /* Clipping rigoroso: watermark 01–04, aloni e decorazioni restano dentro la sezione. */
+  overflow: clip;
+}
+
+/* Nessuno sfondo di sezione: Hero, capitoli e footer sono trasparenti al 100% e la
+   Via Lattea scorre continua dietro la Terra. Il contrasto dei testi è affidato solo
+   ad aloni radiali morbidi dietro i blocchi di testo, che svaniscono a zero molto
+   prima dei bordi (nessun taglio o banda orizzontale tra le sezioni). */
+
+.chapter--tech {
+  --accent: var(--sky);
+  --accent-soft: rgba(56, 189, 248, 0.12);
+  --accent-line: rgba(56, 189, 248, 0.34);
+}
+
+.chapter--fashion {
+  --accent: var(--ice);
+  --accent-soft: rgba(185, 220, 245, 0.12);
+  --accent-line: rgba(185, 220, 245, 0.34);
+}
+
+.chapter--oceani {
+  --accent: var(--sky-bright);
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-line: rgba(125, 211, 252, 0.4);
+  padding-top: clamp(150px, 18vh, 216px);
+  padding-bottom: clamp(110px, 14vh, 160px);
+}
+
+/* Nessun overlay su #oceani: il vecchio ::before con rgba 0.82 a top: 0 creava
+   una fascia scura con bordo superiore netto che tagliava la Terra. La protezione
+   per la navbar fissa vive solo su .nav::before (fixed, mascherata verso il basso). */
+.chapter--oceani::before {
+  content: none;
+}
+
+/* Respiro verticale ampio in testa: il fondo del viewport su #oceani non mostra
+   in anticipo l'eyebrow di #azione. */
+.chapter--azione {
+  --accent: var(--ice);
+  --accent-soft: rgba(185, 220, 245, 0.11);
+  --accent-line: rgba(185, 220, 245, 0.34);
+  min-height: auto;
+  padding-top: clamp(164px, 21vh, 248px);
+  padding-bottom: clamp(96px, 12vh, 148px);
+}
+
+/* Alone radiale morbido solo dietro i blocchi copy di #tech e #fashion.
+   #oceani e #azione NON usano pseudo-sfondi: solo text-shadow morbidi, così
+   nessuna fascia rettangolare taglia Terra, continenti o atmosfera. */
+.chapter__copy {
+  position: relative;
+  isolation: isolate;
+}
+
+.chapter__copy::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: no-repeat;
+}
+
+/* Aloni radiali ampissimi che sfumano a zero molto prima dei bordi: nessuna fascia,
+   nessun bordo percepibile, solo una morbida ombra atmosferica dietro i testi. */
+.chapter__copy::before {
+  inset: -34% -28%;
+  background:
+    radial-gradient(closest-side at 50% 50%, rgba(3, 6, 12, 0.68) 0%, rgba(3, 6, 12, 0.44) 38%, rgba(3, 6, 12, 0.16) 64%, rgba(3, 6, 12, 0) 86%),
+    radial-gradient(closest-side at 50% 50%, var(--accent-soft) 0%, rgba(3, 6, 12, 0) 70%);
+}
+
+.chapter__ghost {
+  position: absolute;
+  z-index: -1;
+  top: clamp(10px, 1.6vw, 24px);
+  right: clamp(-6px, 0.8vw, 18px);
+  font-family: var(--font-display);
+  font-size: clamp(9rem, 24vw, 23rem);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: rgba(190, 224, 255, 0.05);
+  text-shadow: 0 10px 54px rgba(2, 6, 14, 0.42);
+  user-select: none;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.65s var(--ease-out);
+}
+
+/* Watermark legato alla sezione attiva: fade morbido 0 ↔ 1, mai visibile fuori dal capitolo. */
+.chapter.is-active .chapter__ghost {
+  opacity: 1;
+}
+
+.chapter--flip .chapter__ghost {
+  right: auto;
+  left: clamp(-6px, 0.8vw, 18px);
+}
+
+.chapter__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* ---------- intestazione capitolo ---------- */
+.chapter__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 18px);
+  padding-bottom: clamp(14px, 1.8vw, 20px);
+  font-family: var(--font-display);
+  text-shadow:
+    0 1px 3px rgba(2, 6, 14, 0.96),
+    0 2px 16px rgba(2, 6, 14, 0.88);
+}
+
+/* Nessun velo/banda dietro le intestazioni: leggibilità affidata solo a text-shadow calibrati. */
+.chapter__num {
+  flex: none;
+  font-size: clamp(12px, 1.05vw, 14px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  text-shadow:
+    0 1px 3px rgba(2, 6, 14, 0.96),
+    0 2px 14px rgba(2, 6, 14, 0.9);
+}
+
+.chapter__rule {
+  flex: 1 1 auto;
+  min-width: 24px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(125, 211, 252, 0.36) 0%,
+    rgba(255, 255, 255, 0.08) 42%,
+    rgba(255, 255, 255, 0) 78%
+  );
+}
+
+/* Su #oceani e #azione il capitolo è centrato: solo testo editoriale tracciato aperto
+   (nessuna pillola chiusa né #, identico nello spirito a TECH & E-WASTE / FAST FASHION). */
+.chapter__head--centered {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 11px;
+  padding-bottom: clamp(14px, 1.8vw, 20px);
+}
+
+.chapter__head--centered .chapter__num::after {
+  content: '·';
+  margin-left: 11px;
+  color: rgba(186, 230, 253, 0.42);
+}
+
+.chapter__head--centered .chapter__sub::before {
+  content: '·';
+  margin-right: 11px;
+  color: rgba(186, 230, 253, 0.42);
+}
+
+.chapter__kicker {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(244, 248, 255, 0.94);
+  text-shadow:
+    0 1px 3px rgba(2, 6, 14, 0.96),
+    0 2px 16px rgba(2, 6, 14, 0.9);
+}
+
+.chapter__sub {
+  flex: none;
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 450;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: rgba(214, 232, 255, 0.82);
+  text-shadow:
+    0 1px 3px rgba(2, 6, 14, 0.96),
+    0 2px 16px rgba(2, 6, 14, 0.9);
+}
+
+/* ---------- griglia copy + dato ---------- */
+.chapter__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.82fr);
+  gap: clamp(30px, 5vw, 86px);
+  align-items: center;
+  margin-top: clamp(34px, 5vh, 60px);
+}
+
+.chapter--flip .chapter__grid {
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.06fr);
+}
+
+.chapter--flip .chapter__copy { order: 2; }
+.chapter--flip .chapter__data { order: 1; }
+
+.chapter__copy { min-width: 0; }
+
+.chapter__slogan {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5.15vw, 5.05rem);
+  font-weight: 600;
+  line-height: 0.99;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  text-shadow:
+    0 10px 44px rgba(3, 6, 12, 0.72),
+    0 0 28px rgba(125, 211, 252, 0.18);
+}
+
+/* Corsivo serif: gradiente ghiaccio nitido e luminoso.
+   Nessun drop-shadow: su Chromium ri-rasterizza il testo a ogni frame di scroll. */
+.chapter__slogan em {
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.93em;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  vertical-align: baseline;
+  margin-left: 0.04em;
+  padding-right: 0.05em;
+  color: #7dd3fc;
+  background: linear-gradient(112deg, #e0f2fe 0%, #7dd3fc 52%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+
+/* Fast Fashion EN: "a planet" resta unito, mai orfano. */
+.chapter--fashion .chapter__slogan em {
+  white-space: nowrap;
+}
+
+.chapter__body {
+  margin-top: clamp(20px, 2.6vh, 28px);
+  max-width: 54ch;
+  font-size: clamp(14.5px, 1.08vw, 16px);
+  line-height: 1.72;
+  color: var(--ink-soft);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+/* Testi centrati di #oceani e #azione: ombra scura morbida per restare
+   ben leggibili sopra la Terra nitida. */
+.chapter--oceani .chapter__slogan,
+.chapter--azione .chapter__slogan {
+  text-shadow:
+    0 1px 4px rgba(2, 4, 8, 0.92),
+    0 2px 26px rgba(2, 4, 8, 0.85),
+    0 10px 48px rgba(2, 4, 8, 0.72);
+}
+
+.chapter--oceani .chapter__slogan em,
+.chapter--azione .chapter__slogan em {
+  text-shadow: none;
+}
+
+.chapter--oceani .chapter__body,
+.chapter--azione .chapter__body {
+  text-shadow:
+    0 1px 4px rgba(2, 4, 8, 0.96),
+    0 2px 26px rgba(2, 4, 8, 0.88),
+    0 8px 40px rgba(2, 4, 8, 0.72);
+}
+
+.chapter__data {
+  width: 100%;
+  max-width: 500px;
+  min-width: 0;
+  justify-self: end;
+}
+
+.chapter--flip .chapter__data { justify-self: start; }
+
+/* ---------- scheda dato in vetro ---------- */
+/* Glass editoriale scuro profondo (rgba 0.72): più stacco sul bordo luminoso della Terra
+   (62 Mt / 22,3% / 11 Mt sempre leggibili) + bordo speculare Liquid Glass (mask-composite). */
+.data-card {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  width: 100%;
+  padding: clamp(24px, 2.6vw, 36px);
+  border: 0;
+  border-radius: 22px;
+  background: rgba(4, 9, 18, 0.72);
+  backdrop-filter: blur(6px) saturate(1.18);
+  -webkit-backdrop-filter: blur(6px) saturate(1.18);
+  box-shadow:
+    0 28px 74px rgba(0, 0, 0, 0.44);
+}
+
+.data-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.data-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0) 100%);
+}
+
+.data-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.data-card__tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* Micro-label sopra il dato (es. "per 1 T-shirt"): distingue il valore unitario dal totale. */
+.data-card__note {
+  margin-top: clamp(16px, 2vw, 24px);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-shadow: 0 1px 10px rgba(2, 6, 14, 0.7);
+}
+
+.data-card__note + .data-card__value {
+  margin-top: 6px;
+}
+
+.data-card__value {
+  margin-top: clamp(20px, 2.4vw, 34px);
+  font-family: var(--font-display);
+  font-size: clamp(4.1rem, 8vw, 7.2rem);
+  font-weight: 600;
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+  background: linear-gradient(118deg, #ffffff 8%, var(--accent) 98%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Il numero con unità (2.700 L, 11 Mt) non si spezza mai tra cifra e suffisso. */
+.data-card__value .figure {
+  white-space: nowrap;
+}
+
+/* ---------- micro-calcolatore #fashion (glassmorphism compatto) ---------- */
+.calc {
+  margin-top: 22px;
+  padding: 16px 16px 14px;
+  border: 1px solid rgba(186, 230, 253, 0.16);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.012) 100%),
+    rgba(4, 9, 18, 0.66);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  overflow-x: clip;
+}
+
+.calc__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.calc__label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+
+.calc__count {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ice-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.calc__range {
+  display: block;
+  width: 100%;
+  margin: 14px 0 2px;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  accent-color: var(--ice);
+}
+
+.calc__range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(186, 230, 253, 0.7), rgba(148, 163, 184, 0.28));
+}
+
+.calc__range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6.5px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #bae6fd 55%, #7dd3fc 100%);
+  box-shadow: 0 0 14px rgba(125, 211, 252, 0.5), 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.calc__range::-moz-range-track {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+}
+
+.calc__range::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: #bae6fd;
+  box-shadow: 0 0 14px rgba(125, 211, 252, 0.5);
+}
+
+.calc__result {
+  margin-top: 10px;
+}
+
+.calc__total {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc__total span {
+  font-family: var(--font-body);
+  font-size: 0.5em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink-faint);
+}
+
+.calc__equiv {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(214, 232, 255, 0.72);
+  text-wrap: balance;
+}
+
+.data-card__label {
+  margin-top: 18px;
+  max-width: 30ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: rgba(240, 247, 255, 0.94);
+  text-wrap: balance;
+}
+
+.data-card__meter {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hair-soft);
+}
+
+.data-card__meter-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.data-card__meter-head strong {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+
+.data-card__meter-track {
+  margin-top: 10px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(170, 212, 255, 0.1);
+}
+
+.data-card__meter-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), #ffffff);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 1.4s var(--ease-out) 0.35s;
+}
+
+.chapter__stage.is-visible .data-card__meter-track span { transform: scaleX(1); }
+
+.data-card__facts {
+  display: grid;
+  gap: 14px;
+  margin: 26px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--hair-soft);
+  list-style: none;
+}
+
+.data-card__facts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.data-card__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent-line);
+}
+
+.data-card__fact {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: rgba(240, 247, 255, 0.92);
+  text-wrap: balance;
+}
+
+.data-card__source {
+  margin-top: 22px;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: var(--ink-faint);
+}
+
+/* Scheda larga e orizzontale per la sezione Oceani. */
+.data-card--wide {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  grid-template-areas:
+    'top top'
+    'value facts'
+    'label facts'
+    'source source';
+  column-gap: clamp(24px, 3.2vw, 46px);
+  align-items: start;
+  text-align: left;
+  padding: clamp(22px, 2.2vw, 30px) clamp(24px, 2.8vw, 38px);
+}
+
+.data-card--wide .data-card__top { grid-area: top; }
+.data-card--wide .data-card__value {
+  grid-area: value;
+  margin-top: clamp(14px, 1.8vw, 22px);
+  font-size: clamp(3.9rem, 6.4vw, 5.7rem);
+}
+.data-card--wide .data-card__label {
+  grid-area: label;
+  margin-top: 14px;
+  max-width: 24ch;
+  align-self: start;
+}
+.data-card--wide .data-card__facts {
+  grid-area: facts;
+  align-self: stretch;
+  align-content: center;
+  margin: 0;
+  padding: 0 0 0 clamp(18px, 2vw, 28px);
+  border-top: 0;
+  border-left: 1px solid var(--hair-soft);
+}
+.data-card--wide .data-card__source {
+  grid-area: source;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hair-soft);
+}
+
+/* ---------- 03 · Oceani: composizione centrale ---------- */
+.chapter--center .chapter__inner { text-align: center; }
+
+.oceani__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: clamp(28px, 4.2vh, 48px);
+}
+
+.oceani__copy {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Radial scrim invisibile (sfuma a zero entro l'82%, nessun bordo rettangolare)
+   così "Più pesce, meno plastica" spicca nitido anche sopra le nuvole bianche. */
+.oceani__copy::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -46% -20%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side at 50% 48%,
+    rgba(2, 4, 8, 0.8) 0%,
+    rgba(2, 4, 8, 0.56) 38%,
+    rgba(2, 4, 8, 0.2) 62%,
+    rgba(2, 4, 8, 0) 82%
+  );
+}
+
+.oceani__slogan {
+  max-width: 1040px;
+  font-size: clamp(2.5rem, 5.3vw, 5.2rem);
+}
+
+.oceani__body {
+  max-width: 58ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.oceani__data {
+  width: 100%;
+  max-width: 920px;
+  margin-top: clamp(24px, 3.4vh, 38px);
+}
+
+.oceani__data .data-card { margin: 0 auto; }
+
+/* ---------- 04 · Azione ---------- */
+.azione__intro {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 900px;
+  margin: clamp(44px, 6.4vh, 76px) auto 0;
+  text-align: center;
+}
+
+/* Alone radiale morbido dietro "Non serve essere perfetti / Serve iniziare":
+   zero bordi, zero stop netti, svanisce a trasparenza piena al 72%. */
+.azione__intro::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -42% -18%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side at 50% 50%,
+    rgba(2, 4, 8, 0.58) 0%,
+    rgba(2, 4, 8, 0.36) 34%,
+    rgba(2, 4, 8, 0.12) 56%,
+    rgba(2, 4, 8, 0) 72%
+  );
+}
+
+.azione__slogan {
+  font-size: clamp(2.45rem, 5.3vw, 5rem);
+}
+
+.azione__body {
+  max-width: 58ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.greta {
+  position: relative;
+  overflow: hidden;
+  max-width: 940px;
+  margin: clamp(48px, 6.6vh, 84px) auto 0;
+  padding: clamp(38px, 4.4vw, 60px) clamp(24px, 4.4vw, 64px) clamp(34px, 4vw, 54px);
+  text-align: center;
+  border: 0;
+  border-radius: 26px;
+  background: rgba(4, 9, 19, 0.82);
+  backdrop-filter: blur(12px) saturate(1.12);
+  -webkit-backdrop-filter: blur(12px) saturate(1.12);
+  box-shadow:
+    0 32px 86px rgba(0, 0, 0, 0.44);
+}
+
+.greta::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0) 100%);
+}
+
+/* Virgolette decorative piccole e interne al vetro: staccate dal bordo superiore. */
+.greta::before {
+  content: '““';
+  position: absolute;
+  top: clamp(22px, 2.6vw, 34px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-size: clamp(2.6rem, 4.2vw, 3.8rem);
+  line-height: 1;
+  letter-spacing: -0.08em;
+  color: rgba(125, 211, 252, 0.075);
+  pointer-events: none;
+}
+
+.greta > * {
+  position: relative;
+  z-index: 1;
+}
+
+.greta__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice);
+}
+
+.greta__tag::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ice);
+  box-shadow: 0 0 10px rgba(185, 220, 245, 0.75);
+}
+
+.greta__quote { margin-top: clamp(14px, 2vh, 20px); }
+
+.greta__quote-text {
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.4vw, 4.8rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  text-wrap: balance;
+  text-shadow:
+    0 2px 6px rgba(2, 6, 14, 0.7),
+    0 12px 42px rgba(2, 6, 14, 0.8);
+}
+
+.greta__quote-text em {
+  white-space: nowrap;
+  color: #7dd3fc;
+  background: linear-gradient(112deg, #e0f2fe 0%, #7dd3fc 52%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+
+.greta__source {
+  max-width: 62ch;
+  margin: 20px auto 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: rgba(214, 232, 255, 0.7);
+  text-wrap: balance;
+}
+
+.greta__source span {
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-size: 1.08em;
+  color: rgba(226, 239, 255, 0.86);
+}
+
+/* ---------- leggibilità sopra la Terra ---------- */
+/* #tech: il globo passa dietro l'eyebrow e l'angolo alto della card. Vetro più
+   scuro sulla card e un alone morbido (senza bordi) dietro "Tech & E-Waste". */
+#tech .data-card {
+  background: rgba(3, 7, 15, 0.9);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+}
+
+/* ---------- tilt 3D + riflesso su data-card e citazione ---------- */
+.tilt-card {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --glare-x: 50%;
+  --glare-y: 50%;
+  transform: perspective(1100px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translate3d(0, 0, 0);
+  transform-style: preserve-3d;
+  transition:
+    transform 0.6s var(--ease-out),
+    border-color 0.5s var(--ease-out),
+    box-shadow 0.5s var(--ease-out);
+}
+
+.tilt-card:hover {
+  transform: perspective(1100px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translate3d(0, -3px, 0);
+  border-color: rgba(120, 210, 255, 0.28);
+  box-shadow:
+    0 34px 84px rgba(0, 0, 0, 0.5),
+    0 0 46px var(--accent-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Durante il movimento il tilt segue il puntatore senza ritardo percettibile. */
+.tilt-card.is-tilting {
+  transition:
+    transform 0.1s linear,
+    border-color 0.45s var(--ease-out),
+    box-shadow 0.45s var(--ease-out);
+}
+
+.tilt-card > .sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    300px circle at var(--glare-x) var(--glare-y),
+    rgba(200, 232, 255, 0.17) 0%,
+    rgba(125, 211, 252, 0.07) 36%,
+    rgba(125, 211, 252, 0) 68%
+  );
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out);
+}
+
+.tilt-card.is-tilting > .sheen {
+  opacity: 1;
+}
+
+/* Spotlight morbido che segue il cursore su card statistiche e card azione 01–04. */
+.data-card > .spotlight,
+.action-card > .spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(120, 200, 255, 0.08) 0%,
+    rgba(120, 200, 255, 0.03) 45%,
+    rgba(120, 200, 255, 0) 72%
+  );
+  transition: opacity 0.45s var(--ease-out);
+}
+
+.data-card.is-spotlit > .spotlight,
+.action-card.is-spotlit > .spotlight {
+  opacity: 1;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 1.7vw, 24px);
+  margin-top: clamp(52px, 6.4vw, 84px);
+}
+
+.actions__item {
+  display: flex;
+  min-width: 0;
+}
+
+.action-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: clamp(22px, 2.1vw, 30px);
+  border: 0;
+  border-radius: 20px;
+  background: rgba(6, 12, 24, 0.6);
+  backdrop-filter: blur(6px) saturate(1.18);
+  -webkit-backdrop-filter: blur(6px) saturate(1.18);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.38);
+  transition:
+    transform 0.5s var(--ease-out),
+    box-shadow 0.5s var(--ease-out);
+}
+
+.action-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0) 100%);
+}
+
+.action-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.action-card > .spotlight {
+  position: absolute;
+  z-index: 0;
+}
+
+.action-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(120, 210, 255, 0.28);
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.45),
+    0 0 44px var(--accent-soft);
+}
+
+/* Numerazione editoriale: cifra in corsivo serif + filo orizzontale sopra il titolo. */
+.action-card__num {
+  align-self: flex-start;
+  font-family: var(--font-italic);
+  font-size: clamp(1.95rem, 2.4vw, 2.35rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  color: var(--accent);
+}
+
+.action-card__rule {
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin-top: 18px;
+  background: linear-gradient(90deg, var(--accent-line) 0%, rgba(170, 212, 255, 0.12) 52%, rgba(170, 212, 255, 0) 100%);
+}
+
+.action-card__track {
+  margin-top: 18px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.action-card__title {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(1.18rem, 1.55vw, 1.42rem);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: #ffffff;
+}
+
+.action-card__nowrap {
+  white-space: nowrap;
+}
+
+.action-card__text {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.62;
+  color: var(--ink-faint);
+  text-wrap: balance;
+}
+
+.azione__outro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  margin-top: clamp(44px, 6vw, 72px);
+  text-align: center;
+}
+
+.azione__outro-line {
+  position: relative;
+  isolation: isolate;
+  max-width: 720px;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.1vw, 1.8rem);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: rgba(244, 248, 255, 0.94);
+  text-wrap: balance;
+  text-shadow:
+    0 1px 3px rgba(2, 6, 14, 0.96),
+    0 4px 22px rgba(2, 6, 14, 0.92);
+}
+
+/* Alone radiale ampio e morbido dietro la frase finale: stacca il verde dal bagliore azzurro. */
+.azione__outro-line::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -160% -32%;
+  pointer-events: none;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(2, 5, 11, 0.8) 0%,
+    rgba(2, 5, 11, 0.54) 38%,
+    rgba(2, 5, 11, 0.2) 62%,
+    rgba(2, 5, 11, 0) 84%
+  );
+}
+
+.azione__outro-line em {
+  color: #7dd3fc;
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  background: linear-gradient(112deg, #e0f2fe 0%, #7dd3fc 52%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+
+/* CTA "Torna all'inizio": stesso vetro scuro/hairline della Hero, micro-magnetismo,
+   freccia nuda che scorre verso l'alto in hover. */
+.azione__top {
+  --mag-x: 0px;
+  --mag-y: 0px;
+  position: relative;
+  overflow: hidden;
+  padding: 0.72em 1.6em;
+  gap: 10px;
+  border: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 52%, rgba(186, 230, 253, 0.05) 100%),
+    rgba(10, 18, 34, 0.46);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  color: #f4f9ff;
+  font-size: clamp(13.5px, 1.05vw, 15px);
+  box-shadow:
+    0 14px 38px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(147, 197, 253, 0.12);
+  text-shadow: 0 1px 10px rgba(2, 8, 20, 0.6);
+  transform: translate3d(var(--mag-x), var(--mag-y), 0);
+  transition:
+    transform 0.25s var(--ease-out),
+    background-color 0.4s var(--ease-out),
+    box-shadow 0.4s var(--ease-out);
+}
+
+.azione__top::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    110px circle at var(--mx, 50%) var(--my, 20%),
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(186, 230, 253, 0.3) 44%,
+    rgba(255, 255, 255, 0.18) 85%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0.8;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.azione__top:hover::after,
+.azione__top:focus-visible::after {
+  opacity: 1;
+}
+
+/* Liquid Glass: riflesso speculare radente che segue il cursore (--mx/--my). */
+.azione__top::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    120px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.06) 42%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.azione__top:hover::before,
+.azione__top:focus-visible::before {
+  opacity: 1;
+}
+
+.azione__top:hover {
+  border-color: rgba(186, 230, 253, 0.58);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(186, 230, 253, 0.08) 52%, rgba(125, 211, 252, 0.1) 100%),
+    rgba(8, 20, 40, 0.88);
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.44),
+    0 0 38px rgba(125, 211, 252, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  transform: translate3d(var(--mag-x), var(--mag-y), 0);
+}
+
+.azione__top:active {
+  transform: translate3d(var(--mag-x), var(--mag-y), 0);
+}
+
+.azione__top:hover .btn__icon svg {
+  transform: translateY(-3px);
+}
+
+/* ---------- footer ---------- */
+/* Fascia scura trasparente alla base: "No Reset for Earth" stacca nitido sopra
+   il bordo blu della Terra senza tagliare la scena con un blocco pieno. */
+.site-footer {
+  position: relative;
+  padding: clamp(30px, 3.2vw, 44px) var(--gutter) clamp(56px, 4.4vw, 72px);
+  background: linear-gradient(
+    180deg,
+    rgba(2, 4, 8, 0) 0%,
+    rgba(2, 4, 8, 0.52) 26%,
+    rgba(2, 4, 8, 0.8) 62%,
+    rgba(2, 4, 8, 0.92) 100%
+  );
+}
+
+.site-footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* Lockup condiviso con la navbar (BrandLogo): stessa identità, dimensione footer. */
+.site-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  font-size: 22px;
+}
+
+/* Wordmark identico a quello della navbar: stesso "OS" per misura, peso e colore. */
+.site-footer__brand .brand-logo__os {
+  font-size: 0.78em;
+  font-weight: 400;
+  color: #7da7d9;
+  -webkit-text-fill-color: #7da7d9;
+}
+
+/* "No Reset per la Terra" al centro del footer: nitido e leggibile. */
+.site-footer__meta {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.25vw, 1.18rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: rgba(244, 249, 255, 0.98);
+  text-shadow:
+    0 1px 3px rgba(2, 6, 14, 0.95),
+    0 2px 18px rgba(2, 6, 14, 0.9);
+}
+
+.site-footer__note {
+  font-size: 12px;
+  color: rgba(186, 214, 246, 0.46);
+}
+
+/* Micro-link discreto: riporta a scroll 0 e riapre il Gate/intro con un click. */
+.site-footer__replay {
+  padding: 4px 2px;
+  border: none;
+  background: none;
+  color: rgba(186, 214, 246, 0.62);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: color 0.3s var(--ease-out);
+}
+
+.site-footer__replay:hover,
+.site-footer__replay:focus-visible {
+  color: #ffffff;
+}
+
+/* ---------- reveal allo scroll ---------- */
+/* Ingresso editoriale in stagger: un solo observer per capitolo (.chapter__stage),
+   i blocchi (.chapter__rise) salgono in sequenza con opacity + translate, zero blur. */
+.chapter__rise {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.8s var(--ease-out) var(--reveal-delay, 0ms),
+    transform 0.9s var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+.chapter__stage.is-visible .chapter__rise {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1120px) {
+  .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 920px) {
+  .chapter {
+    align-items: flex-start;
+    min-height: auto;
+    padding: clamp(100px, 13vh, 132px) var(--gutter) clamp(76px, 10vh, 104px);
+    scroll-margin-top: 72px;
+  }
+
+  /* Su schermo stretto il testo occupa tutta la larghezza: alone radiale unico e morbido. */
+  .chapter__copy::before {
+    inset: -16% -12%;
+    background: radial-gradient(closest-side, rgba(3, 6, 12, 0.62) 0%, rgba(3, 6, 12, 0.38) 42%, rgba(3, 6, 12, 0.12) 68%, rgba(3, 6, 12, 0) 88%);
+  }
+
+  .chapter__grid,
+  .chapter--flip .chapter__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(28px, 5vh, 40px);
+    align-items: start;
+  }
+
+  .chapter--flip .chapter__copy,
+  .chapter--flip .chapter__data { order: initial; }
+
+  .chapter__data,
+  .chapter--flip .chapter__data {
+    justify-self: start;
+    max-width: 560px;
+  }
+
+  .chapter__slogan { font-size: clamp(2.25rem, 8vw, 3.9rem); }
+  .oceani__slogan { font-size: clamp(2.2rem, 7.4vw, 3.9rem); }
+  .azione__slogan { font-size: clamp(2.25rem, 7.6vw, 4rem); }
+  .chapter__ghost { font-size: clamp(8rem, 30vw, 16rem); }
+
+  .greta { margin-top: clamp(32px, 5vh, 48px); }
+}
+
+@media (max-width: 760px) {
+  /* Su schermo stretto il testo scorre sopra la Terra: aloni ampi che sfumano a zero. */
+  .chapter__copy::before {
+    inset: -12% -10%;
+    background: radial-gradient(closest-side, rgba(3, 6, 12, 0.68) 0%, rgba(3, 6, 12, 0.44) 42%, rgba(3, 6, 12, 0.14) 68%, rgba(3, 6, 12, 0) 88%);
+  }
+
+  .data-card--wide {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'top'
+      'value'
+      'label'
+      'facts'
+      'source';
+    row-gap: 0;
+  }
+
+  .data-card--wide .data-card__value { font-size: clamp(3.7rem, 17vw, 5.4rem); }
+
+  .data-card--wide .data-card__facts {
+    margin-top: 22px;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--hair-soft);
+    border-left: 0;
+  }
+
+  .data-card--wide .data-card__source {
+    margin-top: 18px;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .chapter__head {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .chapter__rule { min-width: 16px; }
+
+  .chapter__kicker {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+
+  .chapter__sub { flex-basis: 100%; }
+
+  .chapter__grid { margin-top: 30px; }
+
+  .chapter__slogan {
+    font-size: clamp(2.2rem, 10.2vw, 3.2rem);
+    letter-spacing: -0.025em;
+  }
+
+  .oceani__slogan { font-size: clamp(2.05rem, 9.4vw, 3rem); }
+  .azione__slogan { font-size: clamp(2.05rem, 9.6vw, 3.1rem); }
+
+  .chapter__body {
+    font-size: 14.5px;
+    line-height: 1.68;
+  }
+
+  .data-card {
+    padding: 22px 20px;
+    border-radius: 22px;
+  }
+
+  .data-card__value,
+  .data-card--wide .data-card__value {
+    font-size: clamp(3.5rem, 16.5vw, 5rem);
+  }
+
+  .data-card__label {
+    margin-top: 14px;
+    font-size: 1.02rem;
+  }
+
+  .actions { grid-template-columns: minmax(0, 1fr); }
+
+  .greta {
+    padding: 26px 20px;
+    border-radius: 24px;
+  }
+
+  .greta__tag {
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+  }
+
+  .greta__quote-text { font-size: clamp(2.15rem, 10.4vw, 3rem); }
+
+  .greta__source {
+    margin-top: 16px;
+    font-size: 11.5px;
+  }
+
+  .azione__outro { gap: 18px; }
+
+  .site-footer__inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter__rise {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+
+  .data-card__meter-track span {
+    transform: scaleX(1);
+    transition: none;
+  }
+
+  .action-card { transition: none; }
+
+  .tilt-card,
+  .tilt-card:hover {
+    transform: none;
+    transition: none;
+  }
+
+  .tilt-card > .sheen { display: none; }
+
+  .spotlight { transition: none; }
+
+  .chapter__ghost { transition: none; }
+
+  .azione__top,
+  .azione__top:hover,
+  .azione__top:active {
+    transform: none;
+    transition: none;
+  }
+
+  .azione__top .btn__icon svg {
+    transition: none;
+  }
+
+}
+
+/* Testo sopra la Terra in #oceani e #azione: corpo più chiaro, card più coprenti. */
+.chapter--oceani .chapter__body,
+.chapter--azione .chapter__body {
+  color: rgba(231, 240, 252, 0.92);
+}
+
+#azione .action-card {
+  background: rgba(4, 8, 18, 0.88);
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+}
+
+/* Scrim morbido dietro i paragrafi centrati: le nuvole chiare passano proprio lì. */
+.chapter--oceani .chapter__body,
+.chapter--azione .chapter__body {
+  position: relative;
+  isolation: isolate;
+  text-shadow: 0 1px 3px rgba(1, 2, 6, 0.95), 0 2px 14px rgba(1, 2, 6, 0.85);
+}
+
+.chapter--oceani .chapter__body::before,
+.chapter--azione .chapter__body::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -90px -6%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(1, 2, 6, 0.78) 0%, rgba(1, 2, 6, 0.45) 58%, rgba(1, 2, 6, 0) 100%);
+}
+
+.azione__outro-line {
+  text-shadow: 0 1px 3px rgba(1, 2, 6, 0.95), 0 2px 16px rgba(1, 2, 6, 0.95);
+}
+
+/* ---------- titoli dei capitoli: si scoprono dal basso con il blocco ---------- */
+.chapter__rise > .chapter__slogan {
+  clip-path: inset(-10% -8% 100% -8%);
+  transform: translateY(0.28em);
+  transition:
+    clip-path 1.15s var(--ease-out) 0.12s,
+    transform 1.15s var(--ease-out) 0.12s;
+}
+
+.chapter__stage.is-visible .chapter__rise > .chapter__slogan {
+  clip-path: inset(-10% -8% -24% -8%);
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter__rise > .chapter__slogan {
+    clip-path: none;
+    transform: none;
+    transition: none;
+  }
+}

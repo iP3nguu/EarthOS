@@ -1,0 +1,651 @@
+/* =========================================================
+   MultilingualHeroWord — "Terra" in 10 lingue, 10 modalità.
+   Parola chiave in serif corsivo (Instrument Serif) con gradiente cristallino,
+   larghezza stabile sulla misura reale della lingua corrente.
+   Un wrapper .mhw__clip (overflow: hidden + padding calibrato) contiene ogni
+   animazione: nessuna modalità invade il sottotitolo o lascia frame vuoti.
+   ========================================================= */
+
+.mhw {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+  white-space: nowrap;
+  text-align: left;
+  line-height: 1;
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-variant-ligatures: none;
+  font-kerning: none;
+  color: inherit;
+  transition: none;
+  filter: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mhw * {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mhw__sizer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-block;
+  width: max-content;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  line-height: 1;
+  letter-spacing: inherit;
+}
+
+/* Segnaposto in-flow: definisce altezza e linea di base del contenitore.
+   Niente overflow: hidden su un inline-block (sposterebbe la baseline sul bordo inferiore). */
+.mhw__strut {
+  display: inline-block;
+  width: 0;
+  overflow: visible;
+  line-height: 1;
+  letter-spacing: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.mhw__strut[data-script='cjk'] {
+  font-size: 0.84em;
+  line-height: 1.06;
+}
+
+.mhw__strut[data-script='arabic'] {
+  font-size: 0.82em;
+  line-height: 1.08;
+}
+
+/* Wrapper di clipping: usa clip-path ampio (non altera la baseline CSS) con
+   respiro generoso su ascendenti/discendenti e code corsive (f, E, h). */
+.mhw__clip {
+  position: absolute;
+  left: -0.52em;
+  right: -0.52em;
+  top: -0.26em;
+  bottom: -0.26em;
+  overflow: visible;
+  clip-path: inset(-24% -20% -24% -20%);
+  padding: 0.26em 0.52em;
+  pointer-events: none;
+}
+
+.mhw__stage {
+  position: absolute;
+  left: 0.52em;
+  top: 0.26em;
+  display: inline-block;
+  overflow: visible;
+  padding-inline: 0.14em;
+  padding-block: 0.08em;
+  margin-inline: -0.14em;
+  margin-block: -0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+  line-height: 1;
+  perspective: 760px;
+}
+
+.mhw__word {
+  position: relative;
+  display: inline-block;
+  overflow: visible;
+  padding-inline: 0.14em;
+  padding-block: 0.08em;
+  margin-inline: -0.14em;
+  margin-block: -0.08em;
+  white-space: nowrap;
+  line-height: inherit;
+  letter-spacing: inherit;
+  font-variant-ligatures: none;
+  font-kerning: none;
+}
+
+.mhw__word--chars {
+  perspective: 700px;
+}
+
+/* ---------- fallback tipografici per scrittura: puliti, zero italico finto ---------- */
+.mhw__word[data-script='cjk'],
+.mhw__sizer[data-script='cjk'] {
+  font-family: 'Noto Serif JP', 'Noto Serif KR', 'Yu Mincho', 'SimSun', Georgia, serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.84em;
+  line-height: 1.06;
+  letter-spacing: 0;
+}
+
+.mhw__word[data-script='arabic'],
+.mhw__sizer[data-script='arabic'] {
+  font-family: 'Noto Naskh Arabic', 'Geeza Pro', 'Segoe UI', Tahoma, serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.82em;
+  line-height: 1.08;
+  letter-spacing: 0;
+}
+
+.mhw__word[data-script='cyrillic'],
+.mhw__sizer[data-script='cyrillic'],
+.mhw__word[data-script='greek'],
+.mhw__sizer[data-script='greek'] {
+  font-family: 'Noto Serif', Georgia, 'Times New Roman', serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.94em;
+  line-height: 0.94;
+  letter-spacing: 0;
+}
+
+/* ---------- colore testo: tinta solida ghiaccio della Hero, sempre visibile ----------
+   Niente background-clip: text sui glifi: in Chromium il clip sul contenitore si rompe
+   appena i figli animati (transform/opacity/filter) creano un layer proprio. */
+.mhw__word,
+.mhw__word--whole,
+.mhw__whole-text,
+.mhw__scramble-node,
+.mhw__char,
+.mhw__half {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+  color: inherit;
+}
+
+/* ---------- lettere (9 scritture) e parola intera (arabo) ---------- */
+.mhw__char {
+  display: inline-block;
+  white-space: pre;
+  transform-origin: 50% 62%;
+  animation-fill-mode: both;
+  animation-duration: 0.56s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-delay: calc(40ms + var(--i, 0) * 34ms);
+}
+
+.mhw__word--chars[data-mode='blur'] .mhw__char { animation-name: mhw-blur; }
+.mhw__word--chars[data-mode='slide'] .mhw__char { animation-name: mhw-slide; }
+.mhw__word--chars[data-mode='rise'] .mhw__char { animation-name: mhw-rise; }
+.mhw__word--chars[data-mode='zoom'] .mhw__char {
+  animation-name: mhw-zoom;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mhw__word--chars[data-mode='flip'] .mhw__char {
+  animation-name: mhw-flip;
+  animation-duration: 0.62s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mhw__word--chars[data-mode='spring'] .mhw__char {
+  animation-name: mhw-spring;
+  animation-duration: 0.68s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-delay: calc(30ms + var(--i, 0) * 38ms);
+}
+.mhw__word--chars[data-mode='wave'] .mhw__char {
+  animation-name: mhw-wave;
+  animation-duration: 1.2s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-delay: calc(var(--i, 0) * 72ms);
+}
+.mhw__word--chars[data-mode='type'] .mhw__char {
+  animation-name: mhw-type;
+  animation-duration: 0.012s;
+  animation-timing-function: steps(1, end);
+  animation-delay: calc(50ms + var(--i, 0) * 68ms);
+}
+.mhw__word--chars[data-mode='scramble'] .mhw__char {
+  animation-name: mhw-scramble-char;
+  animation-duration: 0.3s;
+  animation-delay: calc(var(--i, 0) * 24ms);
+  /* Respiro tra i glifi casuali mantenendo la compensazione anti-clipping -0.14em. */
+  margin-inline: -0.115em;
+}
+
+/* Arabo: parola intera (legature corsive preservate) con le stesse 10 modalità. */
+.mhw__word--whole[data-mode='blur'] { animation: mhw-blur 0.6s var(--ease-out) both; }
+.mhw__word--whole[data-mode='rise'] { animation: mhw-rise 0.6s var(--ease-out) both; }
+.mhw__word--whole[data-mode='zoom'] { animation: mhw-zoom 0.58s var(--ease-out) both; }
+.mhw__word--whole[data-mode='flip'] {
+  animation: mhw-flip 0.66s var(--ease-out) both;
+  transform-origin: 50% 62%;
+}
+.mhw__word--whole[data-mode='spring'] { animation: mhw-spring 0.7s var(--ease-out) both; }
+.mhw__word--whole[data-mode='slide'] { animation: mhw-slide-rtl 0.58s var(--ease-out) both; }
+.mhw__word--whole[data-mode='wave'] { animation: mhw-wave 1.3s ease-in-out infinite; }
+.mhw__word--whole[data-mode='scramble'] { animation: mhw-scramble-word 0.34s ease both; }
+.mhw__word--whole[data-mode='type'] { animation: mhw-ar-type 0.78s steps(7, end) both; }
+
+/* Crossfade fluido: nessuna parola completamente scomparsa durante l'animazione. */
+@keyframes mhw-blur {
+  from { opacity: 0.35; transform: translateY(0.03em) scale(1.04); filter: blur(8px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@keyframes mhw-slide {
+  from { opacity: 0.32; transform: translateX(0.32em); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes mhw-slide-rtl {
+  from { opacity: 0.32; transform: translateX(-0.32em); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes mhw-rise {
+  from { opacity: 0.32; transform: translateY(0.2em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mhw-zoom {
+  from { opacity: 0.34; transform: scale(0.7); filter: blur(3px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+@keyframes mhw-flip {
+  from { opacity: 0.34; transform: rotateX(-82deg) translateY(0.03em); }
+  to { opacity: 1; transform: rotateX(0deg) translateY(0); }
+}
+
+@keyframes mhw-spring {
+  from { opacity: 0.34; transform: translateY(0.18em) scale(0.74); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes mhw-wave {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.12em); }
+}
+
+@keyframes mhw-type {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
+}
+
+@keyframes mhw-ar-type {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes mhw-scramble-char {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+@keyframes mhw-scramble-word {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+/* ---------- Split: taglio alto/basso che si ricompone (lettera per lettera) ---------- */
+.mhw__char--split {
+  position: relative;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  animation: none;
+}
+
+.mhw__word--splitword {
+  position: relative;
+}
+
+.mhw__shaper {
+  visibility: hidden;
+}
+
+.mhw__half {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: content-box;
+  display: block;
+  width: 100%;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0.3;
+  animation-duration: 0.56s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+  animation-delay: calc(var(--i, 0) * 28ms + 30ms);
+}
+
+.mhw__half--top {
+  clip-path: inset(-20% -20% 52% -20%);
+  animation-name: mhw-split-top;
+}
+
+.mhw__half--bot {
+  clip-path: inset(48% -20% -20% -20%);
+  animation-name: mhw-split-bot;
+}
+
+@keyframes mhw-split-top {
+  from { opacity: 0.3; transform: translateY(-0.2em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mhw-split-bot {
+  from { opacity: 0.3; transform: translateY(0.2em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- cursore lampeggiante modalità Type ---------- */
+.mhw__caret {
+  display: inline-block;
+  width: 0.055em;
+  height: 0.72em;
+  margin-left: 2px;
+  border-radius: 1px;
+  vertical-align: -0.04em;
+  background: #cfe8fb;
+  box-shadow: none;
+  opacity: 0;
+  animation: mhw-caret 0.78s steps(1, end) infinite;
+  animation-delay: calc(130ms + var(--n, 4) * 68ms);
+}
+
+@keyframes mhw-caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* ---------- reduced-motion ---------- */
+.mhw--reduced,
+.mhw--reduced * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.mhw--reduced .mhw__caret {
+  display: none;
+}
+
+/* =========================================================
+   Dock FX centrata in basso dentro la sola Hero (#top, sparisce
+   allo scroll). "FX · Scramble ▾" + Play/Pausa integrato; il tray
+   con le 10 modalità si apre centrato orizzontalmente sopra.
+   ========================================================= */
+.word-modes {
+  /* Controllo minimal compatto, fuori dalla faccia del globo: pill discreto in basso a destra. */
+  position: absolute;
+  right: clamp(18px, 3vw, 44px);
+  bottom: clamp(24px, 3.6vh, 40px);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+.word-modes > * {
+  pointer-events: auto;
+}
+
+.word-modes__dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 100%),
+    rgba(4, 9, 18, 0.9);
+  transition:
+    opacity 0.24s var(--ease-out),
+    transform 0.24s var(--ease-out);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 38px rgba(0, 0, 0, 0.38);
+}
+
+/* Fuori dalla Hero (primi ~16% di scroll) la dock svanisce e non resta mai sospesa
+   sopra i capitoli; il tray viene chiuso dal componente. */
+.word-modes.is-off > * {
+  pointer-events: none;
+}
+
+.word-modes.is-off .word-modes__dock {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+.word-modes__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px 8px 14px;
+  border-radius: 999px;
+  color: rgba(214, 232, 255, 0.86);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    color 0.3s var(--ease-out),
+    background-color 0.3s var(--ease-out);
+}
+
+.word-modes__toggle:hover,
+.word-modes__toggle:focus-visible,
+.word-modes.is-open .word-modes__toggle {
+  color: #ffffff;
+  background: rgba(186, 230, 253, 0.08);
+}
+
+.word-modes__fx {
+  color: var(--ice);
+}
+
+.word-modes__dot {
+  color: rgba(148, 163, 184, 0.7);
+}
+
+.word-modes__current {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #e6f4ff;
+}
+
+.word-modes__chevron {
+  width: 12px;
+  height: 12px;
+  color: rgba(186, 214, 246, 0.72);
+  transition: transform 0.4s var(--ease-out);
+}
+
+.word-modes.is-open .word-modes__chevron {
+  transform: rotate(180deg);
+}
+
+.word-modes__divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.word-modes__play {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  color: rgba(236, 246, 255, 0.95);
+  transition:
+    color 0.3s var(--ease-out),
+    background-color 0.3s var(--ease-out),
+    box-shadow 0.3s var(--ease-out);
+}
+
+.word-modes__play svg {
+  width: 15px;
+  height: 15px;
+}
+
+.word-modes__play:hover,
+.word-modes__play:focus-visible {
+  color: #ffffff;
+  background: rgba(186, 230, 253, 0.12);
+}
+
+.word-modes__play.is-playing {
+  color: #e6f4ff;
+  background: rgba(125, 211, 252, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.42), 0 0 18px rgba(125, 211, 252, 0.24);
+}
+
+/* Tray centrato orizzontalmente sopra la dock. */
+.word-modes__panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  animation: word-modes-in 0.34s var(--ease-out) both;
+}
+
+.word-modes__panel[hidden] {
+  display: none;
+}
+
+@keyframes word-modes-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.word-modes__track {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid rgba(186, 230, 253, 0.22);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 100%),
+    rgba(4, 9, 18, 0.94);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+.word-modes__pill {
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.8);
+  transition:
+    color 0.3s var(--ease-out),
+    background-color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out),
+    box-shadow 0.3s var(--ease-out);
+}
+
+.word-modes__pill:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* Modalità attiva: pillola scura traslucida, bordo azzurro sottile, glow discreto. */
+.word-modes__pill.is-active {
+  color: #ffffff;
+  border-color: rgba(125, 211, 252, 0.5);
+  background: rgba(125, 211, 252, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 16px rgba(125, 211, 252, 0.18);
+}
+
+/* Viewport stretti: il tray torna una griglia compatta 2×5. */
+@media (max-width: 640px) {
+  .word-modes__track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 7px;
+    border-radius: 18px;
+  }
+
+  .word-modes__pill {
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 420px) {
+  .word-modes__toggle {
+    padding: 8px 10px 8px 12px;
+    gap: 6px;
+    font-size: 9.5px;
+  }
+
+  .word-modes__current {
+    font-size: 11px;
+  }
+
+  .word-modes__pill {
+    padding: 8px 12px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mhw,
+  .mhw *,
+  .word-modes__panel,
+  .word-modes__chevron,
+  .word-modes__dock {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Cambio lingua IT | EN: crossfade pulito, zero scramble casuale ---------- */
+.mhw__word--langfade,
+.mhw__word--langfade .mhw__char,
+.mhw__word--langfade .mhw__half {
+  animation-name: none !important;
+}
+
+.mhw__word.mhw__word--langfade {
+  animation: mhw-lang-fade 220ms ease-out both !important;
+}
+
+@keyframes mhw-lang-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mhw__word.mhw__word--langfade {
+    animation: none !important;
+  }
+}

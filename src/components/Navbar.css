@@ -1,0 +1,547 @@
+/* Barra completamente flottante: nessun fondo pieno né blur full-width che tagli la scena 3D.
+   Solo una velatura ultra-trasparente che sfuma a zero verso il basso; il vetro vive sulle singole pillole. */
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(14px, 1.7vw, 22px) var(--gutter);
+  transition:
+    opacity 0.6s var(--ease-out),
+    transform 0.6s var(--ease-out),
+    visibility 0.6s;
+}
+
+/* Durante la fase playing dell'intro la navbar è completamente invisibile e non
+   interattiva (zero leak dietro il velo); entra morbida appena l'intro inizia a uscire. */
+.nav.is-intro-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-10px);
+  transition: none;
+}
+
+/* Bleed-through: vetro + sfumatura scura verticale che sfuma a zero, così nessun
+   titolo o numero si impasta sotto brand, audio, lingua o CTA. */
+.nav::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 132px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(1, 2, 6, 0.97) 0%,
+    rgba(1, 2, 6, 0.9) 50%,
+    rgba(1, 2, 6, 0.55) 74%,
+    rgba(1, 2, 6, 0) 100%
+  );
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out);
+}
+
+.nav.is-scrolled::before {
+  opacity: 1;
+}
+
+/* Logo EarthOS: lockup condiviso BrandLogo, dimensione navbar. */
+.nav__brand {
+  display: inline-flex;
+  align-items: center;
+  font-size: clamp(20px, 1.55vw, 23px);
+  text-shadow: 0 1px 14px rgba(2, 6, 14, 0.72);
+}
+
+.nav__brand .brand-logo__logo {
+  filter: drop-shadow(0 1px 10px rgba(2, 6, 14, 0.72));
+}
+
+/* "OS" coerente con Gate e trailer: più grande, azzurro tenue #7da7d9. */
+.nav__brand .brand-logo__os {
+  font-size: 0.78em;
+  font-weight: 400;
+  color: #7da7d9;
+  -webkit-text-fill-color: #7da7d9;
+}
+
+/* Menu mobile aperto: in barra resta solo il pulsante di chiusura. */
+.nav.is-menu-open .nav__cta {
+  display: none;
+}
+
+/* Pillola in vetro scuro traslucido per i 4 link centrali. */
+.nav__pill {
+  position: relative;
+  display: none;
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%),
+    rgba(4, 10, 20, 0.86);
+  backdrop-filter: blur(8px) saturate(140%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 12px 34px rgba(0, 0, 0, 0.28);
+}
+
+/* Lente di vetro liquida: scivola dietro al link attivo con easing elastico. */
+.nav__lens {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  z-index: 0;
+  width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.3) 0%,
+    rgba(186, 230, 253, 0.16) 42%,
+    rgba(56, 189, 248, 0.12) 100%
+  );
+  backdrop-filter: blur(6px) saturate(1.3);
+  -webkit-backdrop-filter: blur(6px) saturate(1.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 6px 20px rgba(2, 8, 20, 0.4),
+    0 0 22px rgba(56, 189, 248, 0.18);
+  transition:
+    transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 0.7s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.35s var(--ease-out);
+}
+
+.nav__lens.is-visible {
+  opacity: 1;
+}
+
+.nav__pill ul {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav__pill a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 450;
+  color: rgba(222, 238, 255, 0.76);
+  transition:
+    color 0.35s var(--ease-out),
+    background-color 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out);
+}
+
+/* Hover discreto sulle pillole non attive: velo lieve, nessun bordo evidente.
+   La pillola luminosa resta riservata al capitolo realmente attivo (lente). */
+.nav__pill a:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.nav__pill a.is-active {
+  color: #fff;
+  background: transparent;
+  box-shadow: none;
+}
+
+.nav__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Toggle audio: pillola in vetro con 3 barrette equalizer animate quando ON. */
+.sound-toggle {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 100%),
+    rgba(8, 14, 26, 0.65);
+  backdrop-filter: blur(8px) saturate(1.15);
+  -webkit-backdrop-filter: blur(8px) saturate(1.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 8px 22px rgba(0, 0, 0, 0.2);
+  transition:
+    border-color 0.35s var(--ease-out),
+    background-color 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out);
+}
+
+.sound-toggle:hover,
+.sound-toggle:focus-visible {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.sound-toggle__bars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5px;
+  height: 12px;
+}
+
+.sound-toggle__bars span {
+  display: block;
+  width: 2px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(214, 230, 248, 0.62);
+  transform-origin: 50% 50%;
+  transition:
+    height 0.3s var(--ease-out),
+    background-color 0.3s var(--ease-out);
+}
+
+/* Muto: 3 barrette verticali asimmetriche, basse e ferme (zero effetto "menu altro"). */
+.sound-toggle:not(.is-on) .sound-toggle__bars span:nth-child(1) { height: 5px; opacity: 0.72; }
+.sound-toggle:not(.is-on) .sound-toggle__bars span:nth-child(2) { height: 9px; }
+.sound-toggle:not(.is-on) .sound-toggle__bars span:nth-child(3) { height: 6px; opacity: 0.82; }
+
+.sound-toggle.is-on {
+  border-color: rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(180deg, rgba(186, 230, 253, 0.08) 0%, rgba(125, 211, 252, 0.02) 100%),
+    rgba(10, 20, 34, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 16px rgba(125, 211, 252, 0.22),
+    0 8px 22px rgba(0, 0, 0, 0.2);
+}
+
+.sound-toggle.is-on .sound-toggle__bars span {
+  background: #cfe8fb;
+  animation: sound-eq 0.9s ease-in-out infinite;
+}
+
+.sound-toggle.is-on .sound-toggle__bars span:nth-child(1) {
+  height: 7px;
+  animation-delay: -0.2s;
+}
+
+.sound-toggle.is-on .sound-toggle__bars span:nth-child(2) {
+  height: 11px;
+  animation-delay: -0.55s;
+}
+
+.sound-toggle.is-on .sound-toggle__bars span:nth-child(3) {
+  height: 8px;
+  animation-delay: -0.35s;
+}
+
+@keyframes sound-eq {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+
+/* Toggle lingua IT | EN: stessa altezza, radius full-pill e vetro scuro neutro
+   di "Agisci ora"; font sans Inter; pillola attiva in vetro neutro scorrevole. */
+.lang-toggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 84px;
+  height: 32px;
+  padding: 2px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(8, 14, 26, 0.65);
+  backdrop-filter: blur(8px) saturate(1.15);
+  -webkit-backdrop-filter: blur(8px) saturate(1.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 22px rgba(0, 0, 0, 0.2);
+}
+
+/* Liquid Glass: riflesso speculare radente che segue il cursore (--mx/--my). */
+.lang-toggle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    70px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.06) 42%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.lang-toggle:hover::before,
+.lang-toggle:focus-within::before {
+  opacity: 1;
+}
+
+.lang-toggle__thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  z-index: 0;
+  width: calc(50% - 2px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+  transform: translateX(0);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lang-toggle__thumb.is-en {
+  transform: translateX(100%);
+}
+
+.lang-toggle__btn {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.48);
+  transition: color 0.3s var(--ease-out);
+}
+
+.lang-toggle__btn:hover {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.lang-toggle__btn.is-active {
+  color: #ffffff;
+}
+
+/* Bottone principale in vetro: pillola traslucida con riflesso superiore. */
+.nav__cta {
+  position: relative;
+  overflow: hidden;
+  padding: 0.64em 1.3em;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 52%, rgba(186, 230, 253, 0.06) 100%),
+    rgba(6, 16, 32, 0.88);
+  color: #f4f9ff;
+  font-size: 13px;
+  font-weight: 550;
+  backdrop-filter: blur(8px) saturate(140%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  text-shadow: 0 1px 10px rgba(2, 8, 20, 0.6);
+}
+
+.nav__cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    110px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.06) 42%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.nav__cta:hover::before,
+.nav__cta:focus-visible::before {
+  opacity: 1;
+}
+
+.nav__cta:hover {
+  transform: translateY(-2px);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(186, 230, 253, 0.14) 52%, rgba(56, 189, 248, 0.12) 100%),
+    rgba(8, 20, 40, 0.82);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.42),
+    0 0 36px rgba(56, 189, 248, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.nav__cta:active {
+  transform: translateY(0);
+}
+
+.nav__burger {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--hair-soft);
+  border-radius: 999px;
+  background: rgba(6, 14, 27, 0.8);
+  color: var(--ink);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.nav__burger svg {
+  width: 20px;
+  height: 20px;
+}
+
+.nav__sheet {
+  position: fixed;
+  inset: 70px 12px auto;
+  z-index: 60;
+  max-height: calc(100svh - 86px);
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid var(--hair);
+  border-radius: 22px;
+  background: rgba(4, 10, 20, 0.96);
+  backdrop-filter: blur(8px) saturate(1.2);
+  -webkit-backdrop-filter: blur(8px) saturate(1.2);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+}
+
+.nav__sheet ul {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.nav__sheet a {
+  display: block;
+  padding: 12px 10px;
+  border-radius: 12px;
+  font-size: 16px;
+  color: rgba(228, 241, 255, 0.86);
+}
+
+.nav__sheet a:hover {
+  background: rgba(56, 189, 248, 0.1);
+}
+
+.nav__sheet a.nav__sheet-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.85em 1.4em;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(186, 230, 253, 0.1) 100%),
+    rgba(8, 20, 40, 0.5);
+  color: #f4f9ff;
+  font-size: 14px;
+  font-weight: 600;
+  backdrop-filter: blur(8px) saturate(140%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.nav__sheet a.nav__sheet-cta:hover {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(56, 189, 248, 0.16) 100%),
+    rgba(10, 24, 46, 0.5);
+  color: #ffffff;
+}
+
+@media (min-width: 940px) {
+  .nav__pill {
+    display: block;
+  }
+
+  .nav__burger {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav__cta {
+    display: none;
+  }
+
+  .nav__actions {
+    gap: 8px;
+  }
+
+  .lang-toggle {
+    width: 76px;
+  }
+
+  .lang-toggle__btn {
+    height: 26px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav__lens {
+    transition: opacity 0.001ms linear;
+  }
+
+  .lang-toggle__thumb {
+    transition: none;
+  }
+
+  .nav__cta:hover {
+    transform: none;
+  }
+
+  .sound-toggle.is-on .sound-toggle__bars span {
+    animation: none;
+  }
+}

@@ -1,0 +1,559 @@
+/* =========================================================
+   IntroLoader — Gate minimale + Film 3D reale, 100% codice.
+   Il gate sta sopra la Terra 3D scura (nessun velo opaco, nessuna finta
+   eclissi CSS): 1 click avvia film e audio in sincronia da 0.0s.
+   ========================================================= */
+
+.intro-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: transparent;
+  color: #ffffff;
+  pointer-events: none;
+  caret-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.intro-loader--gate.is-starting,
+.intro-loader--gate.is-starting *,
+.intro-loader--film .intro-loader__film,
+.intro-loader--film .intro-loader__film *,
+.intro-loader--film .intro-loader__bars {
+  pointer-events: none;
+  caret-color: transparent;
+}
+
+/* ---------- Gate minimale ---------- */
+.intro-loader--gate {
+  pointer-events: auto;
+}
+
+.intro-loader__center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  overflow: visible;
+  padding: 0 var(--gutter);
+  text-align: center;
+  /* Tutto il blocco sta sopra la curva della Terra e l'aurora. */
+  transform: translateY(clamp(-200px, -16vh, -64px));
+}
+
+/* Ombra morbida dietro il blocco: la Via Lattea non toglie contrasto. */
+.intro-loader__center::before {
+  content: '';
+  position: absolute;
+  inset: -45% -18% -130%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(1, 2, 6, 0.55), rgba(1, 2, 6, 0) 100%);
+  pointer-events: none;
+}
+
+.intro-loader__gate-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 1.8vh, 18px);
+  overflow: visible;
+  animation: intro-gate-in 0.8s var(--ease-out) both;
+}
+
+@keyframes intro-gate-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.intro-loader__gate-actions {
+  position: absolute;
+  top: calc(100% + clamp(24px, 3.6vh, 38px));
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(92vw, 420px);
+  animation: intro-gate-in 0.8s var(--ease-out) 0.08s both;
+}
+
+/* Scrim morbido solo dietro il wordmark: la S di OS non si perde nella Via Lattea. */
+.intro-loader__gate-head {
+  position: relative;
+  isolation: isolate;
+}
+
+.intro-loader__gate-head::before {
+  content: '';
+  position: absolute;
+  inset: -70% -22%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(2, 4, 10, 0.55) 0%, rgba(2, 4, 10, 0.34) 55%, rgba(2, 4, 10, 0) 100%);
+  pointer-events: none;
+}
+
+/* Vetro scuro luminoso: mai fill bianco piatto, solo riflesso bordo + sheen. */
+.intro-loader__start {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  padding: 0.8em 1.55em 0.8em 1.25em;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 48%, rgba(255, 255, 255, 0) 100%),
+    rgba(7, 13, 24, 0.72);
+  color: #f4f9ff;
+  font-family: var(--font-body);
+  font-size: clamp(13.5px, 1.05vw, 15px);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  backdrop-filter: blur(8px) saturate(1.15);
+  -webkit-backdrop-filter: blur(8px) saturate(1.15);
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  transition:
+    border-color 0.4s var(--ease-out),
+    background-color 0.4s var(--ease-out),
+    transform 0.4s var(--ease-out),
+    box-shadow 0.4s var(--ease-out);
+}
+
+.intro-loader__start svg {
+  width: 18px;
+  height: 18px;
+  color: rgba(226, 240, 255, 0.86);
+}
+
+/* Liquid Glass: riflesso speculare radente che segue il cursore (--mx/--my). */
+.intro-loader__start::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    130px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.06) 40%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.intro-loader__start:hover::before,
+.intro-loader__start:focus-visible::before {
+  opacity: 1;
+}
+
+/* Sheen hover: riflesso satinato che attraversa il bottone una volta. */
+.intro-loader__start::after {
+  content: '';
+  position: absolute;
+  top: -60%;
+  bottom: -60%;
+  left: -45%;
+  width: 38%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-18deg) translateX(0);
+  opacity: 0;
+  transition: transform 0.85s var(--ease-out), opacity 0.4s var(--ease-out);
+}
+
+.intro-loader__start:hover::after,
+.intro-loader__start:focus-visible::after {
+  transform: skewX(-18deg) translateX(460%);
+  opacity: 1;
+}
+
+.intro-loader__start:hover,
+.intro-loader__start:focus-visible {
+  border-color: rgba(186, 230, 253, 0.58);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(186, 230, 253, 0.04) 48%, rgba(186, 230, 253, 0.02) 100%),
+    rgba(9, 17, 30, 0.8);
+  transform: translateY(-1px);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.42),
+    0 0 26px rgba(125, 211, 252, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(186, 230, 253, 0.14);
+}
+
+/* Micro-label pulita, zero sottolineatura: opacity 0.55 → 0.9 in hover. */
+.intro-loader__mute {
+  padding: 4px 8px;
+  color: #ffffff;
+  opacity: 0.55;
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.intro-loader__mute:hover,
+.intro-loader__mute:focus-visible {
+  opacity: 0.9;
+}
+
+/* ---------- Film ---------- */
+
+/* Uscita coordinata: titolo, slogan e bottoni sfumano insieme e a 0.7s non resta nulla. */
+.intro-loader--film .intro-loader__center {
+  animation: intro-exit 0.7s cubic-bezier(0.33, 0, 0.2, 1) both;
+}
+
+@keyframes intro-exit {
+  from { opacity: 1; }
+  to { opacity: 0; visibility: hidden; }
+}
+
+.intro-loader__film {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 1.8vh, 18px);
+  max-width: 100%;
+  overflow: visible;
+  text-align: center;
+}
+
+/* Wordmark condiviso tra Gate e Film (identica dimensione: nessun salto di scala al click). */
+.intro-loader__brand {
+  overflow: visible;
+  padding-inline: 0.14em;
+  padding-block: 0.08em;
+  font-size: clamp(3.1rem, 8.6vw, 6.8rem);
+  line-height: 1.08;
+  text-shadow:
+    0 16px 56px rgba(0, 0, 0, 0.6),
+    0 0 60px rgba(125, 211, 252, 0.16);
+}
+
+/* Titolo di film stile LOST IN SPACE: EARTH Light 300, tracking 0.30em, #F1F5F9.
+   Nessun gradiente, nessun box: vale SOLO su Gate/Film (Navbar e Footer restano invariati).
+   Nota: .brand-logo sta sullo STESSO elemento di .intro-loader__brand (selettore composto). */
+.intro-loader__brand.brand-logo {
+  overflow: visible;
+  line-height: 1.08;
+  font-weight: 300;
+  letter-spacing: 0.30em;
+  background: none;
+  color: #f1f5f9;
+  -webkit-text-fill-color: #f1f5f9;
+}
+
+.intro-loader__brand .brand-logo__word {
+  gap: 0.04em;
+  overflow: visible;
+  padding-inline: 0.14em;
+  padding-block: 0.08em;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: inherit;
+  -webkit-text-fill-color: inherit;
+}
+
+/* Gate: stesso tracking 0.30em di EARTH. */
+.intro-loader__brand--gate.brand-logo {
+  letter-spacing: 0.30em;
+}
+
+/* OS sul Gate/Film: testo nudo in linea, ZERO box azzurro, ZERO bordo, ZERO ombra.
+   Gap compatto vicino a EARTH, peso 400, #93C5FD morbido così EARTH non pare troncato. */
+.intro-loader__brand .brand-logo__os {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-size: 0.74em;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(147, 197, 253, 0.92);
+  -webkit-text-fill-color: rgba(147, 197, 253, 0.92);
+  animation: none;
+  transition: none;
+  opacity: 1;
+}
+
+/* Il tracking si apre appena mentre tutto svanisce. */
+.intro-loader__brand--film.brand-logo {
+  animation: intro-brand-open 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes intro-brand-open {
+  from { letter-spacing: 0.30em; }
+  to { letter-spacing: 0.40em; }
+}
+
+.intro-loader__mono {
+  padding-left: 0.34em;
+  font-family: var(--font-mono);
+  font-size: clamp(11.5px, 1vw, 13.5px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: rgba(240, 248, 255, 0.96);
+  text-shadow:
+    0 2px 16px rgba(2, 6, 14, 0.95),
+    0 0 26px rgba(2, 6, 14, 0.7);
+}
+
+.intro-loader--film .intro-loader__mono {
+  animation: intro-mono-open 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes intro-mono-open {
+  from { letter-spacing: 0.36em; }
+  to { letter-spacing: 0.5em; }
+}
+
+/* ---------- Bande sottili e grana ---------- */
+/* Sul Gate incorniciano il quadro; al click si aprono a pieno schermo. */
+.intro-loader__bars {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.intro-loader__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 9vh;
+  background: #000000;
+}
+
+.intro-loader__bar--top { top: 0; }
+.intro-loader__bar--bottom { bottom: 0; }
+
+.intro-loader--film .intro-loader__bar {
+  /* Restano per tutta l'alba, poi si aprono quando la Hero si assesta (schermo IMAX). */
+  animation: intro-bar-open 1.9s cubic-bezier(0.65, 0, 0.2, 1) 3.15s both;
+}
+
+.intro-loader--film .intro-loader__bar--top { --bar-out: -100%; }
+.intro-loader--film .intro-loader__bar--bottom { --bar-out: 100%; }
+
+@keyframes intro-bar-open {
+  to { transform: translateY(var(--bar-out)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-loader--film .intro-loader__bar {
+    animation: intro-grain-out 0.4s linear 3.15s both;
+  }
+}
+
+/* Grana filmica fissa al 2.6%: rompe il banding dei neri. */
+.intro-loader__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.026;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.intro-loader--film .intro-loader__grain {
+  animation: intro-grain-out 1.2s linear 2.8s both;
+}
+
+@keyframes intro-grain-out {
+  to { opacity: 0; }
+}
+
+/* Micro-badge audio autoplay-safe: "Audio off · attiva" / "Sound off · enable".
+   Sfuma quando l'audio si attiva (primo gesto o click sul badge). */
+/* Pillola vetro pulita, ben visibile, in basso a sinistra: durante intro e Hero.
+   Sfuma quando l'audio si attiva. */
+.intro-loader__audio,
+.audio-nudge {
+  position: absolute;
+  left: clamp(20px, 3vw, 46px);
+  bottom: clamp(22px, 3vw, 42px);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 13px 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(186, 230, 253, 0.06) 100%),
+    rgba(4, 10, 20, 0.88);
+  color: #f0f8ff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: auto;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition:
+    opacity 0.5s var(--ease-out),
+    transform 0.5s var(--ease-out),
+    border-color 0.3s var(--ease-out),
+    color 0.3s var(--ease-out),
+    background-color 0.3s var(--ease-out);
+}
+
+.intro-loader__audio:hover,
+.intro-loader__audio:focus-visible,
+.audio-nudge:hover,
+.audio-nudge:focus-visible {
+  border-color: rgba(186, 230, 253, 0.62);
+  color: #ffffff;
+}
+
+.intro-loader__audio.is-on,
+.audio-nudge.is-on {
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+}
+
+/* Badge fuori dall'intro (in Hero): fisso in basso a sinistra, sopra la scena. */
+.audio-nudge {
+  position: fixed;
+  z-index: 40;
+}
+
+.intro-loader__audio-dot {
+  width: 14px;
+  height: 14px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(186, 230, 253, 0.5);
+  background: rgba(125, 211, 252, 0.16);
+}
+
+.intro-loader__audio-dot::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #bae6fd;
+  box-shadow: 0 0 8px rgba(125, 211, 252, 0.75);
+}
+
+/* Micro-etichetta fantasma, staccata dall'angolo: cliccabile durante il film. */
+.intro-loader__skip {
+  position: absolute;
+  right: clamp(26px, 3vw, 46px);
+  bottom: clamp(26px, 3vw, 46px);
+  z-index: 4;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 2px;
+  background: transparent;
+  color: rgba(226, 232, 240, 0.72);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  pointer-events: auto;
+  box-shadow: none;
+  /* Nel film non sporca il quadro: compare solo da tastiera (Tab); Esc salta sempre. */
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    border-color 0.3s var(--ease-out),
+    color 0.3s var(--ease-out),
+    background-color 0.3s var(--ease-out);
+}
+
+.intro-loader__skip:hover,
+.intro-loader__skip:focus-visible {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(8, 14, 24, 0.28);
+  color: #ffffff;
+}
+
+.intro-loader__skip:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (max-width: 760px) {
+  .intro-loader__brand {
+    font-size: clamp(2.5rem, 13vw, 3.6rem);
+  }
+
+  .intro-loader__skip {
+    right: 20px;
+    bottom: 20px;
+    padding: 7px 10px;
+    font-size: 9.5px;
+  }
+
+  .intro-loader__audio,
+  .audio-nudge {
+    left: 20px;
+    bottom: 20px;
+    padding: 6px 11px 6px 9px;
+    font-size: 9.5px;
+  }
+}
+
+/* Fade a nero puro per "Rivedi intro" (0.35s) prima di resettare Gate/camera/scia. */
+.replay-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: #000000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s linear;
+}
+
+.replay-veil.is-on {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-loader {
+    display: none;
+  }
+
+  .replay-veil {
+    transition: none;
+  }
+}

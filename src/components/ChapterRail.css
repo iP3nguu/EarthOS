@@ -1,0 +1,138 @@
+/* Rail verticale capitoli: bordo destro, solo desktop ≥768px. Hairline, zero rumore. */
+.chapter-rail {
+  position: fixed;
+  right: clamp(14px, 1.6vw, 24px);
+  top: 50%;
+  z-index: 40;
+  isolation: isolate;
+  transform: translateY(-50%);
+  transition:
+    opacity 0.5s var(--ease-out),
+    visibility 0.5s;
+}
+
+/* Morbido fade scuro dietro la rail: le 4 tacchette restano nitide anche sopra
+   il watermark gigante 01–04. */
+.chapter-rail::before {
+  content: '';
+  position: absolute;
+  inset: -46px -24px -46px -64px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    72% 64% at 72% 50%,
+    rgba(2, 5, 11, 0.9) 0%,
+    rgba(2, 5, 11, 0.64) 46%,
+    rgba(2, 5, 11, 0) 82%
+  );
+}
+
+html.is-intro-open .chapter-rail,
+.chapter-rail.is-intro-hidden,
+.chapter-rail.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.chapter-rail.is-intro-hidden {
+  transition: none;
+}
+
+.chapter-rail ol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapter-rail__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 4px 0;
+  color: rgba(148, 163, 184, 0.72);
+  transition: color 0.35s var(--ease-out);
+}
+
+.chapter-rail__label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity 0.35s var(--ease-out),
+    transform 0.35s var(--ease-out);
+  text-shadow: 0 1px 10px rgba(2, 6, 14, 0.9);
+  pointer-events: none;
+}
+
+.chapter-rail__num {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-shadow: 0 1px 10px rgba(2, 6, 14, 0.9);
+  transition: color 0.35s var(--ease-out);
+}
+
+.chapter-rail__tick {
+  display: block;
+  width: 14px;
+  height: 1px;
+  background: rgba(186, 214, 246, 0.42);
+  transition:
+    width 0.45s var(--ease-out),
+    background-color 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out);
+}
+
+.chapter-rail__item:hover,
+.chapter-rail__item:focus-visible,
+.chapter-rail__item.is-active {
+  color: #ffffff;
+}
+
+.chapter-rail__item:hover .chapter-rail__label,
+.chapter-rail__item:focus-visible .chapter-rail__label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.chapter-rail__item.is-active .chapter-rail__num {
+  color: var(--ice);
+}
+
+.chapter-rail__item.is-active .chapter-rail__tick {
+  width: 24px;
+  background: #7dd3fc;
+  box-shadow: 0 0 12px rgba(125, 211, 252, 0.6);
+}
+
+.chapter-rail__item:hover .chapter-rail__tick {
+  width: 20px;
+  background: rgba(214, 236, 252, 0.9);
+}
+
+@media (max-width: 767px) {
+  .chapter-rail {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-rail__label,
+  .chapter-rail__tick,
+  .chapter-rail__item {
+    transition: none;
+  }
+}

@@ -1,0 +1,54 @@
+/* Lockup EarthOS unico per intro, navbar e footer: "EARTH" raffinato + micro-tag
+   ultrasottile "OS" (bordo hairline azzurro, zero look box pesante). */
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  overflow: visible;
+  padding-inline: 0.08em;
+  padding-block: 0.04em;
+  caret-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: #ffffff;
+}
+
+.brand-logo__logo {
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+}
+
+.brand-logo__word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  overflow: visible;
+  padding-inline: 0.04em;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+/* "OS" uniforme al Gate pulito: testo nudo in linea, ZERO box/bordo/sfondo,
+   peso thin, azzurro ghiaccio tenue. Vale per Navbar, Footer e Intro. */
+.brand-logo__os {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-size: 0.68em;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(186, 230, 253, 0.78);
+  -webkit-text-fill-color: rgba(186, 230, 253, 0.78);
+}

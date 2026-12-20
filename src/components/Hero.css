@@ -1,0 +1,609 @@
+/* Hero editoriale: display bold (Inter Tight) + serif corsivo (Instrument Serif)
+   sulla riga 2 con gradiente cristallino, accento blu ghiaccio/argento,
+   la Terra sorge dall'orizzonte. Dock FX centrata in basso dentro la sola Hero. */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100svh;
+  padding: clamp(112px, 15vh, 168px) var(--gutter) clamp(128px, 19vh, 196px);
+  overflow-x: clip;
+  text-align: center;
+}
+
+.hero__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.hero__title {
+  overflow: visible;
+  font-family: var(--font-display);
+  font-size: clamp(3.4rem, min(9.6vw, 15.6vh), 8.6rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  /* Ombra dimezzata: solo profondità sotto il titolo, zero alone bianco/ciano. */
+  text-shadow: 0 10px 34px rgba(2, 8, 20, 0.3);
+}
+
+/* Due righe bilanciate: "No Reset" / "per la Terra" (o "for Earth"). */
+.hero__title-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: visible;
+  padding-inline: 0.14em;
+  padding-block: 0.08em;
+  white-space: nowrap;
+}
+
+.hero__line {
+  display: block;
+}
+
+.hero__line--lead {
+  line-height: 1.08;
+  /* Un filo sotto il bianco: cosi' il riflesso si legge. */
+  color: #d2dcea;
+}
+
+/* Riga 2: serif editoriale DRITTO (non inclinato), centrato con precisione sotto
+   "No Reset" e staccato con aria verticale (margin-top 0.14em). Stessa luminosità
+   lungo tutta la riga (gradiente verticale 180deg sui nodi foglia). */
+.hero__line--sub {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.2em;
+  overflow: visible;
+  margin-top: 0.14em;
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.84em;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  font-variant-ligatures: none;
+  color: #bae6fd;
+  text-shadow: none;
+}
+
+/* Connettore ("per la" / "for"): nodo foglia di testo con padding anti-clipping
+   sulle estensioni italic (f, p, l) e compensazione negativa per baseline intatta. */
+.hero__pre {
+  display: inline-block;
+  margin-inline: -0.14em;
+  margin-block: -0.08em;
+  padding-inline: 0.14em;
+  padding-block: 0.08em;
+  overflow: visible;
+  font-family: inherit;
+  font-style: italic;
+  font-weight: 400;
+  /* Connettore piccolo e leggero: "Terra" resta la parola che conta. */
+  font-size: 0.66em;
+  line-height: 1;
+  letter-spacing: inherit;
+  vertical-align: baseline;
+  color: #9ed2f0;
+  background-image: linear-gradient(180deg, rgba(232, 244, 252, 0.8) 0%, rgba(158, 210, 240, 0.74) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: none;
+}
+
+/* Parola chiave nella stessa riga corsiva: gradiente ghiaccio applicato SOLO ai
+   nodi foglia di testo (sotto), con fallback solido #BAE6FD. */
+.hero__word {
+  display: inline-block;
+  margin-inline: -0.14em;
+  margin-block: -0.08em;
+  padding-inline: 0.14em;
+  padding-block: 0.08em;
+  overflow: visible;
+  font-family: inherit;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1em;
+  line-height: 1;
+  letter-spacing: inherit;
+  vertical-align: baseline;
+  color: #bae6fd;
+  text-shadow: none;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: none;
+}
+
+/* Riga 2 corsivo anche dentro la parola multilingua: stesse metriche di "per la".
+   I fallback non latini (CJK, arabo, cirillico, greco) mantengono font-style normal
+   dalle regole data-script in MultilingualHeroWord.css. */
+.hero__word .mhw,
+.hero__word .mhw__sizer,
+.hero__word .mhw__strut,
+.hero__word .mhw__stage,
+.hero__word .mhw__word {
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+  vertical-align: baseline;
+}
+
+.hero__word .mhw__word[data-script='cjk'],
+.hero__word .mhw__word[data-script='arabic'],
+.hero__word .mhw__word[data-script='cyrillic'],
+.hero__word .mhw__word[data-script='greek'] {
+  font-style: normal;
+  font-weight: 700;
+}
+
+.hero__word .mhw__word[data-script='cjk'] .mhw__char,
+.hero__word .mhw__word[data-script='arabic'] .mhw__char,
+.hero__word .mhw__word[data-script='cyrillic'] .mhw__char,
+.hero__word .mhw__word[data-script='greek'] .mhw__char {
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* Le lettere restano sempre piene e leggibili: ereditano il fallback ghiaccio. */
+.hero__word .mhw__word {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: inherit;
+}
+
+/* Gradiente verticale ghiaccio su ogni nodo foglia di testo: padding di respiro per
+   evitare qualsiasi clipping delle estensioni italic (E, h, f) in background-clip: text. */
+.hero__word .mhw__char,
+.hero__word .mhw__half,
+.hero__word .mhw__whole-text,
+.hero__word .mhw__scramble-node {
+  padding-inline: 0.14em;
+  padding-block: 0.08em;
+  margin-inline: -0.14em;
+  margin-block: -0.08em;
+  color: #bae6fd;
+  background-image: linear-gradient(180deg, #eef7fc 0%, #b8ddf2 48%, #9ed2f0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+
+.hero__word .mhw__char--split {
+  padding: 0;
+  margin: 0;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}
+
+/* Micro-badge lingua: agganciato a destra della parola senza spostare la riga
+   né toccare il sottotitolo; visibile solo durante il ciclo FX fuori da IT/EN. */
+.hero__lang {
+  position: absolute;
+  left: 100%;
+  top: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 0.4em;
+  padding: 3px 7px 3px 6px;
+  border: 1px solid rgba(125, 211, 252, 0.34);
+  border-radius: 999px;
+  background: rgba(5, 11, 22, 0.92);
+  font-family: var(--font-mono);
+  font-size: clamp(9.5px, 0.82vw, 11px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #bae6fd;
+  text-shadow: 0 1px 8px rgba(2, 6, 14, 0.9);
+  animation: hero-lang-in 0.45s var(--ease-out) both;
+}
+
+.hero__lang::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #7dd3fc;
+  box-shadow: 0 0 8px rgba(125, 211, 252, 0.8);
+}
+
+@keyframes hero-lang-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero__sub {
+  margin-top: clamp(22px, 3vh, 32px);
+  font-size: clamp(1.02rem, 1.35vw, 1.24rem);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+  color: rgba(226, 232, 240, 0.78);
+  text-wrap: balance;
+  text-shadow: 0 4px 24px rgba(2, 8, 20, 0.5);
+}
+
+/* CTA Hero: vetro scuro pulito, hairline luminoso, micro-magnetismo desktop,
+   freccia nuda (nessun cerchietto annidato) che scorre fluida in hover. */
+.hero__cta {
+  --mag-x: 0px;
+  --mag-y: 0px;
+  position: relative;
+  overflow: hidden;
+  margin-top: clamp(24px, 3.4vh, 34px);
+  padding: 0.72em 1.6em;
+  gap: 10px;
+  border: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 52%, rgba(186, 230, 253, 0.05) 100%),
+    rgba(10, 18, 34, 0.46);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  color: #f4f9ff;
+  font-size: clamp(13.5px, 1.05vw, 15px);
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(147, 197, 253, 0.12);
+  text-shadow: 0 1px 10px rgba(2, 8, 20, 0.6);
+  transform: translate3d(var(--mag-x), var(--mag-y), 0);
+  transition:
+    transform 0.25s var(--ease-out),
+    background-color 0.4s var(--ease-out),
+    box-shadow 0.4s var(--ease-out);
+}
+
+/* Bordo a lente speculare cursor-tracking (coerente con Navbar e Quiz Apple Liquid Glass). */
+.hero__cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    115px circle at var(--mx, 50%) var(--my, 20%),
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(186, 230, 253, 0.3) 44%,
+    rgba(255, 255, 255, 0.18) 85%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0.8;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.hero__cta:hover::after,
+.hero__cta:focus-visible::after {
+  opacity: 1;
+}
+
+/* Liquid Glass: riflesso speculare radente che segue il cursore (--mx/--my). */
+.hero__cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    120px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.06) 42%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.hero__cta:hover::before,
+.hero__cta:focus-visible::before {
+  opacity: 1;
+}
+
+.hero__cta:hover {
+  border-color: rgba(186, 230, 253, 0.58);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(186, 230, 253, 0.08) 52%, rgba(125, 211, 252, 0.1) 100%),
+    rgba(8, 20, 40, 0.82);
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.44),
+    0 0 38px rgba(125, 211, 252, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  transform: translate3d(var(--mag-x), var(--mag-y), 0);
+}
+
+.hero__cta:active {
+  transform: translate3d(var(--mag-x), var(--mag-y), 0);
+}
+
+.hero__cta .btn__icon,
+.azione__top .btn__icon {
+  width: auto;
+  height: auto;
+  overflow: hidden;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  transition: none;
+}
+
+.hero__cta:hover .btn__icon,
+.azione__top:hover .btn__icon {
+  background: none;
+  color: inherit;
+}
+
+.hero__cta .btn__icon svg,
+.azione__top .btn__icon svg {
+  width: 1.05em;
+  height: 1.05em;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.hero__cta:hover .btn__icon svg {
+  transform: translateY(3px);
+}
+
+/* Ingresso della hero a 2.55s (quando il flash è già a mezza altezza): "No Reset / per la Terra"
+   emerge tra 2.55s → 3.65s con opacity + translate3d + lieve scale 1.03 → 1.0. ZERO filter blur. */
+.hero .hero__line--lead,
+.hero .hero__line--sub,
+.hero .hero__sub,
+.hero .word-modes,
+.hero .hero__cta {
+  opacity: 0;
+}
+
+.hero.is-ready .hero__line--lead {
+  animation: hero-title-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+  transform-origin: 50% 60%;
+  will-change: opacity, transform;
+}
+
+.hero.is-ready .hero__line--sub {
+  animation: hero-title-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+  transform-origin: 50% 60%;
+  will-change: opacity, transform;
+}
+
+.hero.is-ready .hero__sub {
+  animation: hero-rise 0.78s var(--ease-out) 0.24s both;
+}
+
+.hero.is-ready .hero__cta {
+  animation: hero-rise 0.78s var(--ease-out) 0.36s both;
+}
+
+.hero.is-ready .word-modes {
+  animation: hero-rise 0.78s var(--ease-out) 0.46s both;
+}
+
+@keyframes hero-title-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    padding-top: clamp(102px, 13vh, 128px);
+    padding-bottom: clamp(112px, 16vh, 156px);
+  }
+
+  .hero__title {
+    font-size: clamp(2.9rem, 12.6vw, 4.8rem);
+  }
+
+  .hero__sub {
+    max-width: 26ch;
+  }
+
+  .hero__lang {
+    margin-left: 0.28em;
+    padding: 2px 6px;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+  }
+}
+
+@media (max-width: 380px) {
+  .hero__title {
+    font-size: clamp(2.5rem, 12vw, 3.3rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .hero__line--lead,
+  .hero .hero__line--sub,
+  .hero .hero__sub,
+  .hero .word-modes,
+  .hero .hero__cta,
+  .hero .hero__lang {
+    opacity: 1;
+    animation: none !important;
+  }
+
+
+  .hero__cta,
+  .hero__cta:hover,
+  .hero__cta:active {
+    transform: none;
+    transition: none;
+  }
+
+  .hero__cta .btn__icon svg,
+  .azione__top .btn__icon svg {
+    transition: none;
+  }
+}
+
+/* Scendendo, il blocco della Hero si allontana in profondità (solo transform e
+   opacity, guidati dallo scroll; senza supporto resta fermo). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__inner {
+      animation: hero-recede linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 75%;
+    }
+  }
+}
+
+@keyframes hero-recede {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(12vh) scale(0.92); }
+}
+
+/* Ombra radiale morbida dietro il blocco centrale: contrasto sopra la Via Lattea. */
+.hero__inner {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero__inner::before {
+  content: '';
+  position: absolute;
+  inset: -18% -9% -13%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(1, 2, 6, 0.74), rgba(1, 2, 6, 0.42) 55%, rgba(1, 2, 6, 0) 100%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s var(--ease-out);
+}
+
+.hero.is-ready .hero__inner::before {
+  opacity: 1;
+}
+
+/* Arrivo dopo il film: il titolo sale da una maschera e va a fuoco;
+   sottotitolo poi, CTA solo negli ultimi 0.6s. */
+.hero--cine.is-ready .hero__line--lead,
+.hero--cine.is-ready .hero__line--sub {
+  animation: hero-title-imax 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero--cine.is-ready .hero__sub {
+  animation: hero-rise 0.7s var(--ease-out) 0.55s both;
+}
+
+.hero--cine.is-ready .hero__cta {
+  animation: hero-rise 0.6s var(--ease-out) 0.9s both;
+}
+
+.hero--cine.is-ready .word-modes {
+  animation: hero-rise 0.6s var(--ease-out) 0.9s both;
+}
+
+/* Nessuna maschera: il titolo si assesta intero, da fuori fuoco a nitido. */
+@keyframes hero-title-imax {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(1.045);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* Riflesso metallico, una sola passata: copia chiara del titolo vista attraverso una
+   lama diagonale. Si muovono solo due transform opposti, le lettere restano ferme. */
+.hero__title {
+  position: relative;
+}
+
+.hero__sweep {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  opacity: 0.92;
+  -webkit-mask-image: linear-gradient(105deg, transparent 39%, #000 50%, transparent 61%);
+  mask-image: linear-gradient(105deg, transparent 39%, #000 50%, transparent 61%);
+  animation: hero-sweep 1.1s cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+
+.hero__sweep > .hero__title-visual {
+  animation: hero-sweep-back 1.1s cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+
+.hero .hero__sweep .hero__line {
+  opacity: 1;
+  animation: none;
+  filter: none;
+}
+
+.hero .hero__sweep * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background-image: none !important;
+  text-shadow: 0 0 9px rgba(186, 224, 255, 0.6) !important;
+}
+
+.hero .hero__sweep .mhw__word,
+.hero .hero__sweep .mhw__char {
+  animation: none !important;
+}
+
+.hero .hero__sweep .hero__lang,
+.hero .hero__sweep .mhw__sizer {
+  visibility: hidden;
+}
+
+@keyframes hero-sweep {
+  from { transform: translateX(-60%); }
+  to { transform: translateX(60%); }
+}
+
+@keyframes hero-sweep-back {
+  from { transform: translateX(60%); }
+  to { transform: translateX(-60%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__inner::before {
+    transition: none;
+  }
+}
