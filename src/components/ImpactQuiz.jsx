@@ -62,12 +62,28 @@ export default function ImpactQuiz() {
   const deadlineRef = useRef(0)
   const closeRef = useRef(null)
   const launcherRef = useRef(null)
+  const backdropRef = useRef(null)
+  const scrollRef = useRef(null)
+  const closingRef = useRef(false)
 
+  /* Chiusura con una breve dissolvenza (immediata con reduced-motion). */
   const close = useCallback(() => {
+    if (closingRef.current) return
     playUiPress()
-    setOpen(false)
-    if (launcherRef.current) launcherRef.current.focus()
-  }, [])
+    const finish = () => {
+      closingRef.current = false
+      setOpen(false)
+      if (launcherRef.current) launcherRef.current.focus()
+    }
+    const node = backdropRef.current
+    if (!node || reduced || !node.animate) {
+      finish()
+      return
+    }
+    closingRef.current = true
+    node.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' })
+      .finished.then(finish, finish)
+  }, [reduced])
 
   const start = () => {
     playQuizNext()
@@ -146,6 +162,21 @@ export default function ImpactQuiz() {
     if (closeRef.current) closeRef.current.focus()
   }, [open])
 
+  /* La pagina dietro non scorre finche' il quiz e' aperto. */
+  useEffect(() => {
+    if (!open) return undefined
+    const root = document.documentElement
+    root.classList.add('is-quiz-open')
+    return () => root.classList.remove('is-quiz-open')
+  }, [open])
+
+  /* Finestre basse: domanda nuova dall'alto, dopo la risposta si vede "Avanti". */
+  useEffect(() => {
+    const node = scrollRef.current
+    if (!node) return
+    node.scrollTo({ top: picked === null || done ? 0 : node.scrollHeight, behavior: reduced ? 'auto' : 'smooth' })
+  }, [step, done, picked, reduced])
+
   /* Musica leggermente in sottofondo (×0.72) mentre il modale Quiz è aperto. */
   useEffect(() => {
     setQuizModalOpen(open)
@@ -202,7 +233,7 @@ export default function ImpactQuiz() {
 
       {open &&
         createPortal(
-          <div className="quiz__backdrop" role="presentation" onClick={close} data-lenis-prevent>
+          <div ref={backdropRef} className="quiz__backdrop" role="presentation" onClick={close} data-lenis-prevent>
             <div
               className="quiz__modal"
               role="dialog"
@@ -210,135 +241,137 @@ export default function ImpactQuiz() {
               aria-labelledby="quiz-title"
               onClick={(event) => event.stopPropagation()}
             >
-              <header className="quiz__top">
-                <p id="quiz-title" className="quiz__title">
-                  {quiz.title}
-                </p>
-                <div className="quiz__meta">
-                  {!done && (
-                    <>
-                      <span
-                        className={`quiz__timer${seconds <= 10 ? ' is-low' : ''}`}
-                        aria-label={`${quiz.time}: ${seconds}s`}
-                      >
-                        {seconds}s
-                      </span>
-                      <span
-                        className="quiz__count"
-                        aria-label={quiz.progress
-                          .replace('{current}', String(step + 1))
-                          .replace('{total}', String(total))}
-                      >
-                        {String(step + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-                      </span>
-                    </>
-                  )}
-                  <button ref={closeRef} type="button" className="quiz__close" aria-label={quiz.close} onClick={close}>
-                    <Close />
-                  </button>
-                </div>
-              </header>
-
-              <div className="quiz__hairline" aria-hidden="true">
-                <span style={{ transform: `scaleX(${progress})` }} />
-                <i style={{ transform: `translateX(${(progress - 1) * 100}%)` }} />
-              </div>
-
-              {done ? (
-                <div className="quiz__result">
-                  {remaining <= 0 && <p className="quiz__timeup">{quiz.timeUp}</p>}
-                  <div className="quiz__ring">
-                    <svg viewBox="0 0 180 180" aria-hidden="true">
-                      <circle className="quiz__ring-track" cx="90" cy="90" r="84" />
-                      <circle
-                        className="quiz__ring-value"
-                        cx="90"
-                        cy="90"
-                        r="84"
-                        pathLength="100"
-                        style={{ strokeDashoffset: 100 - ringProgress * 100, opacity: ringProgress > 0 ? 1 : 0 }}
-                      />
-                    </svg>
-                    <p className="quiz__score">
-                      <strong>{shownScore}</strong>
-                      <span>/ {total}</span>
-                    </p>
-                  </div>
-                  <p className="quiz__score-label">{quiz.scoreLabel}</p>
-                  <p className="quiz__result-title">{resultTitle}</p>
-                  <p className="quiz__action">{quiz.action}</p>
-                  <div className="quiz__result-actions">
-                    <button type="button" className="quiz__btn quiz__btn--primary" onClick={start}>
-                      {quiz.retry}
-                    </button>
-                    <button type="button" className="quiz__btn" onClick={close}>
-                      {quiz.back}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="quiz__body" key={step}>
-                  <p className="quiz__question">{renderQuestion(question.q, quiz.keywords)}</p>
-
-                  <div className="quiz__options" role="group">
-                    {question.options.map((option, index) => {
-                      const isAnswer = index === question.answer
-                      const isPicked = index === picked
-                      let stateClass = ''
-                      if (picked !== null) {
-                        if (isAnswer) stateClass = ' is-correct'
-                        else if (isPicked) stateClass = ' is-wrong'
-                        else stateClass = ' is-muted'
-                      }
-                      return (
-                        <button
-                          key={option}
-                          type="button"
-                          className={`quiz__option${stateClass}`}
-                          disabled={picked !== null}
-                          onPointerEnter={(event) => {
-                            if (event.pointerType !== 'touch' && picked === null) playQuizHover()
-                          }}
-                          onClick={() => pick(index)}
+              <div ref={scrollRef} className="quiz__scroll">
+                <header className="quiz__top">
+                  <p id="quiz-title" className="quiz__title">
+                    {quiz.title}
+                  </p>
+                  <div className="quiz__meta">
+                    {!done && (
+                      <>
+                        <span
+                          className={`quiz__timer${seconds <= 15 ? ' is-low' : ''}`}
+                          aria-label={`${quiz.time}: ${seconds}s`}
                         >
-                          <span className="quiz__option-key" aria-hidden="true">
-                            {String.fromCharCode(65 + index)}
-                          </span>
-                          <span>{option}</span>
-                          <span className="quiz__option-mark" aria-hidden="true">
-                            {picked !== null && isAnswer && <Check />}
-                            {picked !== null && isPicked && !isAnswer && <CrossMark />}
-                          </span>
-                        </button>
-                      )
-                    })}
-                  </div>
-
-                  <div className="quiz__feedback" aria-live="polite">
-                    {picked !== null && (
-                      <div className={`quiz__explain${isRight ? '' : ' is-wrong'}`}>
-                        <p className="quiz__verdict">{isRight ? quiz.correct : quiz.wrong}</p>
-                        <p className="quiz__note">{question.note}</p>
-                        <p className="quiz__source">
-                          {quiz.sourceLabel}: {question.source}
-                        </p>
-                      </div>
+                          {seconds}s
+                        </span>
+                        <span
+                          className="quiz__count"
+                          aria-label={quiz.progress
+                            .replace('{current}', String(step + 1))
+                            .replace('{total}', String(total))}
+                        >
+                          {String(step + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+                        </span>
+                      </>
                     )}
-                  </div>
-
-                  <div className="quiz__footer">
-                    <button
-                      type="button"
-                      className="quiz__btn quiz__btn--primary"
-                      disabled={picked === null}
-                      onClick={next}
-                    >
-                      {step >= total - 1 ? quiz.finish : quiz.next}
-                      <span aria-hidden="true">→</span>
+                    <button ref={closeRef} type="button" className="quiz__close" aria-label={quiz.close} onClick={close}>
+                      <Close />
                     </button>
                   </div>
+                </header>
+
+                <div className="quiz__hairline" aria-hidden="true">
+                  <span style={{ transform: `scaleX(${progress})` }} />
+                  <i style={{ transform: `translateX(${(progress - 1) * 100}%)` }} />
                 </div>
-              )}
+
+                {done ? (
+                  <div className="quiz__result">
+                    {remaining <= 0 && <p className="quiz__timeup">{quiz.timeUp}</p>}
+                    <div className="quiz__ring">
+                      <svg viewBox="0 0 180 180" aria-hidden="true">
+                        <circle className="quiz__ring-track" cx="90" cy="90" r="84" />
+                        <circle
+                          className="quiz__ring-value"
+                          cx="90"
+                          cy="90"
+                          r="84"
+                          pathLength="100"
+                          style={{ strokeDashoffset: 100 - ringProgress * 100, opacity: ringProgress > 0 ? 1 : 0 }}
+                        />
+                      </svg>
+                      <p className="quiz__score">
+                        <strong>{shownScore}</strong>
+                        <span>/ {total}</span>
+                      </p>
+                    </div>
+                    <p className="quiz__score-label">{quiz.scoreLabel}</p>
+                    <p className="quiz__result-title">{resultTitle}</p>
+                    <p className="quiz__action">{quiz.action}</p>
+                    <div className="quiz__result-actions">
+                      <button type="button" className="quiz__btn quiz__btn--primary" onClick={start}>
+                        {quiz.retry}
+                      </button>
+                      <button type="button" className="quiz__btn" onClick={close}>
+                        {quiz.back}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="quiz__body" key={step}>
+                    <p className="quiz__question">{renderQuestion(question.q, quiz.keywords)}</p>
+
+                    <div className="quiz__options" role="group">
+                      {question.options.map((option, index) => {
+                        const isAnswer = index === question.answer
+                        const isPicked = index === picked
+                        let stateClass = ''
+                        if (picked !== null) {
+                          if (isAnswer) stateClass = ' is-correct'
+                          else if (isPicked) stateClass = ' is-wrong'
+                          else stateClass = ' is-muted'
+                        }
+                        return (
+                          <button
+                            key={option}
+                            type="button"
+                            className={`quiz__option${stateClass}`}
+                            disabled={picked !== null}
+                            onPointerEnter={(event) => {
+                              if (event.pointerType !== 'touch' && picked === null) playQuizHover()
+                            }}
+                            onClick={() => pick(index)}
+                          >
+                            <span className="quiz__option-key" aria-hidden="true">
+                              {String.fromCharCode(65 + index)}
+                            </span>
+                            <span>{option}</span>
+                            <span className="quiz__option-mark" aria-hidden="true">
+                              {picked !== null && isAnswer && <Check />}
+                              {picked !== null && isPicked && !isAnswer && <CrossMark />}
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
+
+                    <div className="quiz__feedback" aria-live="polite">
+                      {picked !== null && (
+                        <div className={`quiz__explain${isRight ? '' : ' is-wrong'}`}>
+                          <p className="quiz__verdict">{isRight ? quiz.correct : quiz.wrong}</p>
+                          <p className="quiz__note">{question.note}</p>
+                          <p className="quiz__source">
+                            {quiz.sourceLabel}: {question.source}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="quiz__footer">
+                      <button
+                        type="button"
+                        className="quiz__btn quiz__btn--primary"
+                        disabled={picked === null}
+                        onClick={next}
+                      >
+                        {step >= total - 1 ? quiz.finish : quiz.next}
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>,
           document.body,
